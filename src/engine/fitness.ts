@@ -21,6 +21,30 @@ export function viabilityWeight(phenotype: number, optimum: number, width: numbe
   return Math.exp(-(distance * distance) / (2 * width * width));
 }
 
+/**
+ * Poids d'incompatibilite genetique.
+ *
+ * POURQUOI PAR COPIE, ET PAS PAR PORTEUR
+ * Un hybride F1 est heterozygote aux deux locus. Appliquer la penalite entiere des le
+ * premier allele ferait de tout hybride un mort : ce n'est plus un modele, c'est une
+ * conclusion deja ecrite. Ici, un porteur simple paie la moitie (au carre), un homozygote
+ * paie tout.
+ */
+export function epistasisWeight(
+  genotype: Uint8Array,
+  rules: ReadonlyArray<{ a: number; b: number; penalty: number }> | undefined
+): number {
+  if (!rules || rules.length === 0) return 1;
+  let weight = 1;
+  for (const rule of rules) {
+    const copiesA = (genotype[rule.a * 2] ?? 0) + (genotype[rule.a * 2 + 1] ?? 0);
+    const copiesB = (genotype[rule.b * 2] ?? 0) + (genotype[rule.b * 2 + 1] ?? 0);
+    const copies = Math.min(copiesA, copiesB);
+    if (copies > 0) weight *= (1 - rule.penalty) ** copies;
+  }
+  return weight;
+}
+
 export function mateWeight(phenotypeA: number, phenotypeB: number, sigma: number): number {
   if (sigma <= 0) return 1;
   const distance = phenotypeA - phenotypeB;

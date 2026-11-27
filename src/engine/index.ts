@@ -14,7 +14,8 @@ export {
   randomGenotype,
   recombine,
 } from "./genome";
-export { mateWeight, optimumAt, optimumFor, viabilityWeight } from "./fitness";
+export { epistasisWeight, mateWeight, optimumAt, optimumFor, viabilityWeight } from "./fitness";
+export { isolationIndex, type IsolationReport } from "./isolation";
 export { computeStats, expectedHeterozygosity, fixationCount, fst, observedHeterozygosity } from "./stats";
 export { createSimulation, pickMigratingDeme, run, stateDigest, stepGeneration, type StepOptions } from "./simulation";
 export { validateConfig, type ValidationResult } from "./validate";

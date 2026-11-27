@@ -1,7 +1,7 @@
 import { createDefaultFitnessCache, type FitnessCache } from "./fitness-cache";
 import { digest, type Observer } from "./observer";
 import { phenotypeOf, randomGenotype, recombine } from "./genome";
-import { mateWeight, optimumAt } from "./fitness";
+import { epistasisWeight, mateWeight, optimumAt } from "./fitness";
 import { createRng, type Rng } from "./rng";
 import { computeStats } from "./stats";
 import { validateConfig } from "./validate";
@@ -165,13 +165,13 @@ export function stepGeneration(state: SimulationState, options: StepOptions = {}
   }
 
   const phenotypes = groups.map((group) => group.map((individual) => phenotypeOf(individual.genotype, config)));
+  const optimumNow = Array.from({ length: config.demes }, (_, deme) => optimumAt(config, deme, state.generation));
+  // L'epistasie depend du GENOTYPE, pas du phenotype : elle ne peut pas passer par le cache
+  // (qui est cle par phenotype, optimum, largeur) et s'applique donc apres la lecture.
   const weights = groups.map((group, deme) =>
-    group.map((_, slot) =>
-      cache.get(
-        phenotypes[deme]?.[slot] ?? 0,
-        optimumAt(config, deme, state.generation),
-        config.selectionWidth
-      )
+    group.map((individual, slot) =>
+      cache.get(phenotypes[deme]?.[slot] ?? 0, optimumNow[deme] ?? 0, config.selectionWidth) *
+      epistasisWeight(individual.genotype, config.epistasis)
     )
   );
   const cumulativeWeights = weights.map((list) => cumulative(list));

@@ -117,6 +117,26 @@ export const PRESETS: Preset[] = [
       generations: 200,
     },
   },
+  {
+    id: "speciation",
+    label: "Speciation : incompatibilite genetique",
+    description:
+      "Deux populations, deux milieux, et deux locus dont la rencontre coute. Mesure : l'isolement intrinseque est nul sans la regle (0,000) et vaut environ 0,10 avec elle, tandis que l'isolement total atteint 0,99 - il est presque tout ecologique.",
+    config: {
+      ...base,
+      seed: 31,
+      demes: 2,
+      individualsPerDeme: 200,
+      loci: 4,
+      mutationRate: 0.01,
+      effectSize: 0.5,
+      selectionWidth: 0.5,
+      optimum: [0, 4],
+      migrationRate: 0.002,
+      generations: 200,
+      epistasis: [{ a: 0, b: 2, penalty: 0.6 }],
+    },
+  },
 ];
 
 export function presetById(id: string): Preset | undefined {

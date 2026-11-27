@@ -30,9 +30,22 @@ export interface SoucheConfig {
    * part et d'autre. Absent = modele en ilot uniforme (comportement precedent).
    */
   space?: SpaceConfig;
+  /**
+   * Incompatibilites genetiques (Dobzhansky-Muller) : deux locus dont la porte simultanee
+   * d'alleles derives coute. Absent = aucune epistasis.
+   */
+  epistasis?: EpistasisRule[];
   /** Ecart-type tolere entre les phenotypes des deux parents ; 0 = panmixie. */
   assortativeMating: number;
   generations: number;
+}
+
+export interface EpistasisRule {
+  /** Indices de locus (0 a loci - 1). */
+  a: number;
+  b: number;
+  /** Cout par copie derivee portee aux deux locus, dans [0, 1). */
+  penalty: number;
 }
 
 export interface SpaceConfig {

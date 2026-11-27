@@ -65,11 +65,11 @@
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
 | P4-01 | Liaison genetique (carte de recombinaison, plusieurs locus par chromosome) | **attente** : la recombinaison libre fausse la diversite, mais le module demande une refonte du genotype | - | ☐ |
-| P4-02 | Dominance et epistasis | **decision** : utiles a la justesse, defavorables a l'attribution des effets | - | ☐ |
+| P4-02 | Dominance et epistasis | **attente** : l'epistasis est livree avec P4-06 (regles par paire de locus) ; reste la dominance, qui exige un effet propre a chaque allele | `fitness.ts` | ☐ |
 | P4-03 | Ecologie : croissance logistique, Lotka-Volterra, predateurs et proies | | `lv.ts` (11 tests) ; paradoxe de l'enrichissement mesure ; portrait de phase | ✅ |
 | P4-04 | Structure familiale (pedigree), puis regle de Hamilton | **attente** : depend de P4-03 pour la taille variable | - | ☐ |
 | P4-05 | Espace explicite : grille, distance, barriere | | `space` dans `SoucheConfig` ; migration ponderee par la distance, barriere infranchissable ; graphique `clines` | ✅ |
-| P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | **decision** : le mecanisme doit etre choisi avant d'etre code, sinon on code une intuition | - | ☐ |
+| P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | | `docs/technical/speciation-decision.md` (decision), `isolation.ts` + `tests/speciation.test.ts` (9 tests) ; indice intrinseque mesure | ✅ |
 | P4-07 | Optimum mobile (environnement qui change) | | `optimumAt` (fonction pure), derive et oscillation, scenario « Optimum mobile » | ✅ |
 | P4-08 | Contagion SIR agent par agent, avec R0 et graphiques | | `src/engine/epidemic.ts`, `tests/epidemic.test.ts` | ✅ |
 | P4-09 | Ville de blobs (agents places, contagion visible par contact) | **attente** : depend de P2-01 et du rendu P7-04 | - | ☐ |

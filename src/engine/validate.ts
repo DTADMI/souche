@@ -84,6 +84,20 @@ export function validateConfig(config: SoucheConfig): ValidationResult {
       "colonne-barriere : entier de 1 a colonnes - 1 (sinon elle ne separe rien)"
     );
   }
+  if (config.epistasis) {
+    check(
+      config.epistasis.length <= Math.max(1, Math.floor((config.loci * (config.loci - 1)) / 2)),
+      "epistasis : au plus une regle par paire de locus"
+    );
+    for (const rule of config.epistasis) {
+      check(
+        Number.isInteger(rule.a) && rule.a >= 0 && rule.a < config.loci && Number.isInteger(rule.b) && rule.b >= 0 && rule.b < config.loci,
+        `epistasis : locus hors bornes (0 a ${config.loci - 1})`
+      );
+      check(rule.a !== rule.b, "epistasis : une regle relie deux locus differents");
+      check(rule.penalty > 0 && rule.penalty < 1, "epistasis : penalite strictement entre 0 et 1 par copie");
+    }
+  }
   check(
     config.optimum.length === 1 || config.optimum.length === config.demes,
     "optimum : une valeur (meme milieu partout) ou une par sous-population"

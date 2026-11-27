@@ -353,6 +353,20 @@ la lecture d'un fichier le faisait. Une configuration construite dans le code pa
 sans contrôle. Un seul point d'entrée, un seul contrôle ; `generations: 0` reste accepté (0
 = état initial, sans pas), parce que l'interface interactive en dépend.
 
+### 8.8 Spéciation : la décision, et ce que la mesure a corrigé
+
+`docs/technical/speciation-decision.md` porte la décision : **incompatibilité de
+Dobzhansky-Muller** comme règle d'épistasie facultative (`epistasis: [{ a, b, penalty }]`),
+avec une pénalité **par copie dérivée** — un hybride F1 est hétérozygote, la pénalité
+entière dès le premier allèle aurait fait de tout hybride un mort.
+
+`src/engine/isolation.ts` mesure l'isolement en formant de vrais hybrides par recombinaison.
+La mesure a corrigé le dispositif : **sans aucune épistasie**, l'indice *total* vaut déjà
+0,98 à la génération 40, parce qu'un hybride est mal adapté localement. Un indice unique
+aurait attribué à la génétique ce qui revient à l'écologie. Le rapport expose donc
+`totalIndex` et `intrinsicIndex` ; l'intrinsèque est nul sans règle (0,000) et vaut 0,06 à
+0,11 avec elle, où il plafonne (hétérozygotie et pénalité par copie).
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la
