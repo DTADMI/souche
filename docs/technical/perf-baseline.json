@@ -1,0 +1,10 @@
+{
+  "individuals": 2000,
+  "generations": 60,
+  "msPerGeneration": 1.645,
+  "msTotal": 98.7,
+  "generation": 61,
+  "measuredAt": "2026-11-27T09:13:52.156Z",
+  "node": "v26.10.0",
+  "cpu": "AMD Ryzen 9 7950X 16-Core Processor"
+}

@@ -1,0 +1,153 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+/**
+ * Deux verifications, pas une : l'audit automatique (axe) et la REALITE de la
+ * fonctionnalite (le bouton fait-il ce qu'il annonce ?).
+ *
+ * Un audit axe vert sur une page qui ne repond pas est un faux sentiment de securite :
+ * il prouve que le balisage est propre, pas que le produit marche.
+ */
+/**
+ * POURQUOI ON ATTEND UN ELEMENT AVANT D'AGIR
+ * Un premier jet pressait « 2 » juste apres `goto` : la touche partait avant que React
+ * ait attache son ecouteur, l'onglet ne changeait pas, et l'audit axe passait... sur la
+ * vue Courbes. Quatre audits verts qui n'auditaient qu'un seul ecran : exactement le faux
+ * vert que ces tests existent pour empecher.
+ */
+async function ready(page: import("@playwright/test").Page): Promise<void> {
+  await expect(page.getByRole("button", { name: "Contagion" })).toBeVisible();
+}
+
+const VIEWS = [
+  { name: "courbes", label: "Courbes" },
+  { name: "donnees", label: "Donnees" },
+  { name: "contagion", label: "Contagion" },
+];
+
+for (const view of VIEWS) {
+  test(`audit axe de la vue ${view.name}`, async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    // On clique l'onglet et on verifie qu'il est bien celui qui est audite.
+    await page.getByRole("button", { name: view.label }).click();
+    await expect(page.getByRole("button", { name: view.label })).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(300);
+
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+
+    const serious = results.violations.filter(
+      (violation) => violation.impact === "serious" || violation.impact === "critical"
+    );
+    expect(
+      serious.map((violation) => `${violation.id} (${violation.nodes.length}) : ${violation.help}`),
+      `violations serieuses dans la vue ${view.name}`
+    ).toEqual([]);
+  });
+}
+
+test("audit axe du panneau de reglages", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("button", { name: "Reglages" }).click();
+  await page.waitForTimeout(300);
+
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(serious.map((v) => `${v.id} : ${v.help}`)).toEqual([]);
+});
+
+test("aucun debordement horizontal, ni a 320 px ni sur grand ecran", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  for (const label of ["Courbes", "Donnees", "Contagion"]) {
+    await page.getByRole("button", { name: label }).click();
+    await expect(page.getByRole("button", { name: label })).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(300);
+    const overflow = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+    }));
+    expect(overflow.scroll, `vue ${label} : debordement de ${overflow.scroll - overflow.inner} px`).toBeLessThanOrEqual(
+      overflow.inner
+    );
+  }
+});
+
+test("le bouton Lecture fait vraiment avancer la simulation", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  const status = page.getByRole("status").first();
+  const before = await status.innerText();
+  await page.getByRole("button", { name: "Lecture" }).click();
+  await page.waitForTimeout(1200);
+  await page.getByRole("button", { name: "Pause" }).click();
+  const after = await status.innerText();
+
+  const generationOf = (text: string): number => Number(/Generation (\d+)/.exec(text)?.[1] ?? -1);
+  expect(generationOf(after)).toBeGreaterThan(generationOf(before));
+  expect(after).not.toBe(before);
+});
+
+test("le clavier suffit : espace, s et r", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  const status = page.getByRole("status").first();
+  const start = Number(/Generation (\d+)/.exec(await status.innerText())?.[1] ?? -1);
+
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(900);
+  await page.keyboard.press("Space");
+  const paused = Number(/Generation (\d+)/.exec(await status.innerText())?.[1] ?? -1);
+  expect(paused).toBeGreaterThan(start);
+
+  await page.keyboard.press("s");
+  await expect
+    .poll(async () => Number(/Generation (\d+)/.exec(await status.innerText())?.[1] ?? -1))
+    .toBe(paused + 1);
+
+  await page.keyboard.press("r");
+  await expect
+    .poll(async () => Number(/Generation (\d+)/.exec(await status.innerText())?.[1] ?? -1))
+    .toBeLessThan(paused);
+});
+
+test("une configuration refusee n'est jamais appliquee", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("button", { name: "Reglages" }).click();
+  const status = page.getByRole("status").first();
+  const before = await status.innerText();
+
+  await page.locator('input[type="number"]').nth(2).fill("999999");
+  await page.getByRole("button", { name: "Appliquer" }).click();
+
+  await expect(page.getByRole("alert")).toContainText("individus par sous-population");
+  expect(await status.innerText()).toBe(before);
+});
+
+test("l'export CSV telecharge un fichier avec l'en-tete attendu", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("button", { name: "Donnees" }).click();
+  await expect(page.getByRole("button", { name: "Exporter en CSV" })).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Exporter en CSV" }).click(),
+  ]);
+
+  expect(download.suggestedFilename()).toBe("souche-donnees.csv");
+  const stream = await download.createReadStream();
+  let content = "";
+  for await (const chunk of stream) content += chunk.toString();
+  expect(content.split("\n")[0]).toBe("chart,series,x,y");
+});
+
+test("la version anglaise est bien anglaise", async ({ page, context }) => {
+  await context.addInitScript(() => Object.defineProperty(navigator, "languages", { get: () => ["en-US", "en"] }));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(page.locator("figcaption").first()).toContainText("Mean phenotype");
+});

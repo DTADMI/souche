@@ -14,6 +14,7 @@
 | P0-02 | Recherche : mecanismes et equations | | `docs/technical/evolution-modeles.md` | ✅ |
 | P0-03 | Architecture, qualites, limites | | `docs/technical/architecture.md` | ✅ |
 | P0-04 | Corpus des videos : methodes d'extraction, traitement, synthese | | `inspiration-videos.md`, `reference/youtube-corpus.md`, `scripts/nf-youtube-*.mjs` | ✅ |
+| P0-06 | Enregistrer un runner Forgejo pour executer `.forgejo/workflows/ci.yml` | **humaine** : le fichier de CI est ecrit, mais sans runner il n'a jamais tourne ; la suite locale fait foi en attendant (`ci.md`) | `.forgejo/workflows/ci.yml` | ☐ |
 | P0-05 | Depot Forgejo `nebula-forge/souche` | **humaine** : creation d'un depot via l'interface Forgejo, aucun jeton d'API sur ce poste (`git remote` prepare) | - | ☐ |
 
 ## P1 - Moteur v0.1
@@ -106,8 +107,8 @@
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
 | P6-01 | En-tetes de securite et CSP avec la coquille web | **attente** : la coquille ne charge rien d'externe ; la CSP se pose avec l'hebergement | `vite.config.ts` | ☐ |
-| P6-02 | Audit d'accessibilite automatise (axe) dans la CI | **attente** : depend de P2-01 | - | ☐ |
-| P6-03 | Mesure de performance versionnee (budget de 16 ms) | **attente** : l'application tourne ; la mesure doit etre versionnee et comparee, pas constatee | `LIMITS` porte les valeurs mesurees | ☐ |
+| P6-02 | Audit d'accessibilite automatise (axe) dans la CI | | `e2e/a11y.spec.ts` (axe sur 3 vues + reglages, 320 px et 1280 px) ; une violation reelle corrigee | ✅ |
+| P6-03 | Mesure de performance versionnee (budget de 16 ms) | | `scripts/measure-perf.mjs` (budget + reference + autotest 4/4), `docs/technical/perf-baseline.json` | ✅ |
 | P6-04 | Journal de versions et licence ecrite | **humaine** : la licence du projet est une decision de direction | - | ☐ |
 | P6-05 | Installation desktop (Tauri) si le besoin est confirme | **decision** : inutile tant que le produit vit dans le navigateur, et la decision P2-01 le dit | - | ☐ |
 

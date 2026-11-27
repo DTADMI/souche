@@ -1,0 +1,49 @@
+# Integrite continue de Souche.
+#
+# CE QUI TOURNE OU
+# Ce fichier decrit la verification complete. Sur ce poste, il n'y a pas encore de runner
+# enregistre : la meme suite tourne donc en local par `pnpm verify`, et c'est ELLE qui fait
+# foi aujourd'hui (voir docs/technical/ci.md). Un fichier de CI ecrit mais jamais execute ne
+# prouve rien : ne pas confondre « la CI est configuree » et « la CI verifie ».
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: docker
+    container:
+      image: node:22-bookworm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer pnpm
+        run: corepack enable && corepack prepare pnpm@12 --activate
+
+      - name: Installer les dependances
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: node_modules/.bin/tsc --noEmit
+
+      - name: Tests unitaires
+        run: pnpm test
+
+      - name: Budget de performance (16 ms par generation, reference versionnee)
+        run: pnpm perf
+
+      - name: Autotest de la garde de performance
+        run: node scripts/measure-perf.mjs --selftest
+
+      - name: Build
+        run: pnpm build
+
+      - name: Navigateurs Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Audit accessibilite et realite des fonctionnalites
+        run: pnpm test:e2e

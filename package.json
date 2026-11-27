@@ -15,19 +15,25 @@
     "check": "pnpm typecheck && pnpm test",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "perf": "node scripts/measure-perf.mjs",
+    "verify": "tsc --noEmit && vitest run && node scripts/measure-perf.mjs && vite build && playwright test"
   },
   "devDependencies": {
-    "@types/node": "^25.9.8",
-    "tsx": "^4.20.6",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.11",
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^25.9.8",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.1.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.3.3"
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.3",
+    "vitest": "^4.1.11"
   },
   "dependencies": {
     "react": "^19.3.0",

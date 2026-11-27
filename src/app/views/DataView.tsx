@@ -48,16 +48,28 @@ export function DataView({ charts: source }: { charts: ChartSpec[] }) {
             <h3 id={`data-${chart.id}`} className="text-sm font-medium">
               {chart.title}
             </h3>
-            <div className="overflow-x-auto rounded-lg border" style={{ borderColor: "var(--souche-border)" }}>
+            {/*
+              La zone est focalisable : axe (mobile, 320 px) a signale « scrollable-region-focusable ».
+              Une region qui defile sans pouvoir etre atteinte au clavier est un contenu invisible
+              pour qui n'utilise pas la souris. Les en-tetes se coupent aussi, pour que le tableau
+              tienne a 320 px sans defiler du tout.
+            */}
+            <div
+              className="overflow-x-auto rounded-lg border"
+              style={{ borderColor: "var(--souche-border)" }}
+              tabIndex={0}
+              role="region"
+              aria-label={chart.title}
+            >
               <table className="w-full text-xs">
                 <caption className="sr-only">{chart.title}</caption>
                 <thead>
                   <tr style={{ color: "var(--souche-muted)" }}>
-                    <th scope="col" className="px-2 py-1 text-left">
+                    <th scope="col" className="px-1 py-1 text-left break-words sm:px-2">
                       {chart.xLabel}
                     </th>
                     {series.map((label) => (
-                      <th key={label} scope="col" className="px-2 py-1 text-right">
+                      <th key={label} scope="col" className="px-1 py-1 text-right break-words sm:px-2">
                         {label}
                       </th>
                     ))}
@@ -66,11 +78,11 @@ export function DataView({ charts: source }: { charts: ChartSpec[] }) {
                 <tbody>
                   {tail.map((point, index) => (
                     <tr key={`${chart.id}-${index}`} className="border-t" style={{ borderColor: "var(--souche-border)" }}>
-                      <th scope="row" className="px-2 py-1 text-left font-normal">
+                      <th scope="row" className="px-1 py-1 text-left font-normal sm:px-2">
                         {formatNumber(point.x, number)}
                       </th>
                       {chart.series.map((item) => (
-                        <td key={item.label} className="px-2 py-1 text-right">
+                        <td key={item.label} className="px-1 py-1 text-right tabular-nums sm:px-2">
                           {formatNumber(item.points[index]?.y ?? Number.NaN, number)}
                         </td>
                       ))}

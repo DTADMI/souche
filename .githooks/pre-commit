@@ -37,6 +37,11 @@ if [ "$QUICK" != "--quick" ]; then
   else
     fail=1
   fi
+  # Budget de performance : environ une seconde, et il attrape une regression de boucle
+  # interne (le genre de defaut qu'aucun test unitaire ne voit).
+  if [ -f scripts/measure-perf.mjs ]; then
+    node scripts/measure-perf.mjs >/dev/null || fail=1
+  fi
 fi
 
 if [ "$fail" -ne 0 ]; then
