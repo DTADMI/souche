@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# --- NF-RES-002 : creneaux lourds partages entre projets (nf-distribute-heavy-slot.mjs) ---
+if [ -z "${NF_HEAVY_SLOT_HELD:-}" ]; then
+  _nf_hook_root="$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
+  if [ -x "$_nf_hook_root/scripts/nf-heavy-slot.sh" ]; then
+    exec "$_nf_hook_root/scripts/nf-heavy-slot.sh" --run bash "$0" "$@"
+  fi
+fi
+# --- fin NF-RES-002 ---
+# ============================================================================
+# Souche - hook pre-commit
+# ============================================================================
+# Usage :
+#   .githooks/pre-commit          -> complet : typecheck + tests
+#   .githooks/pre-commit --quick  -> rapide : typecheck seul
+#
+# NE JAMAIS utiliser --no-verify pour contourner ce hook (regle NF).
+# ============================================================================
+set -euo pipefail
+
+QUICK="${1:-}"
+fail=0
+
+echo ""
+echo "--- Souche : verification pre-commit"
+
+if [ -x node_modules/.bin/tsc ]; then
+  node_modules/.bin/tsc --noEmit || fail=1
+else
+  echo "  (tsc absent : pnpm install d'abord)"
+  fail=1
+fi
+
+if [ "$QUICK" != "--quick" ]; then
+  if [ -x node_modules/.bin/vitest ]; then
+    node_modules/.bin/vitest run --reporter=dot || fail=1
+  else
+    fail=1
+  fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "  BLOCKED : corriger la cause, jamais contourner (--no-verify interdit)."
+  exit 1
+fi
+echo "  OK : typecheck et tests passent"
