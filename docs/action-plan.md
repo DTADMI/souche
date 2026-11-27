@@ -72,8 +72,8 @@
 | P4-08 | Contagion SIR agent par agent, avec R0 et graphiques | | `src/engine/epidemic.ts`, `tests/epidemic.test.ts` | ✅ |
 | P4-09 | Ville de blobs (agents places, contagion visible par contact) | **attente** : depend de P2-01 et du rendu P7-04 | - | ☐ |
 | P4-10 | Pathogene qui evolue (virulence, echappement) | **decision** : mecanisme a choisir avant de coder | - | ☐ |
-| P4-11 | `foraging` : nourriture, energie, survie, reproduction a deux pieces, capacite de charge emergente | **attente** : depend de P4-03 (la taille de population doit pouvoir varier) | spec : `inspiration-videos.md` section 3 | ☐ |
-| P4-12 | `scatter` : nuage de points dans l'espace des traits (vitesse, taille, perception) | **attente** : depend de P2-01 pour le rendu, mais la spec de graphique peut etre ecrite avant | - | ☐ |
+| P4-11 | `foraging` : nourriture, energie, survie, reproduction a deux pieces, capacite de charge emergente | | `src/engine/forage.ts`, `tests/forage.test.ts` (10 tests) | ✅ |
+| P4-12 | `scatter` : nuage de points dans l'espace des traits | | `charts.ts` (`scatterChart`, `scatterOf`), `tests/concepts-charts.test.ts` | ✅ |
 | P4-13 | `rps` : avantage dependant de la frequence (pierre-papier-ciseaux) | **attente** : depend d'un champ `strategie` sur l'individu | - | ☐ |
 | P4-14 | `greenbeard` : appariement sur un marqueur visible, altruisme entre porteurs | **attente** : depend de P4-13 (meme champ de strategie) | - | ☐ |
 | P4-15 | `senescence` : mortalite croissante avec l'age | **attente** : depend d'un champ `age` sur l'individu | - | ☐ |

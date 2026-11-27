@@ -44,6 +44,9 @@ Fst, fixations), extinction locale, **concepts composables** (chaque mecanisme p
 lance seul ou combine aux autres, dans l'ordre choisi) et **graphiques** derives d'une
 execution (phenotype, variance, heterozygosite, Fst, frequences alleliques, distribution).
 
+Troisieme module, independant : **nourriture** (`src/engine/forage.ts`), avec energie,
+couts de traits, capacite de charge emergente et nuage de l'espace des traits.
+
 Deuxieme module, independant : **contagion** (SIR agent par agent, `src/engine/epidemic.ts`),
 avec `R0`, courbes des compartiments et nouveaux cas par jour. Il partage le meme format de
 graphiques, donc le meme rendu, sans melanger deux echelles de temps.

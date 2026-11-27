@@ -26,12 +26,25 @@ export {
   chartsForHistory,
   chartsForRun,
   distributionChart,
+  scatterChart,
+  scatterOf,
   type ChartKind,
   type ChartPoint,
   type ChartSeries,
   type ChartSpec,
 } from "./charts";
 export { PRESETS, presetById, type Preset } from "./presets";
+export {
+  createForage,
+  forageCharts,
+  runForage,
+  stepForage,
+  validateForageConfig,
+  type ForageConfig,
+  type ForageDay,
+  type ForageState,
+  type Forager,
+} from "./forage";
 export {
   HEALTH_INFECTED,
   HEALTH_RECOVERED,

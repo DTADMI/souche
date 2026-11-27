@@ -40,7 +40,8 @@ souche/
     presets.ts           scenarios qui isolent un mecanisme
     concepts.ts          operateurs composables (selection, derive, mutation, migration)
     charts.ts            descriptions de graphiques, sans dessin
-    epidemic.ts          second module : contagion SIR, agent par agent
+    epidemic.ts          deuxieme module : contagion SIR, agent par agent
+    forage.ts            troisieme module : nourriture, energie, capacite de charge
     index.ts             API publique
   src/cli/run.ts         demonstration sans interface (preuve que le moteur tourne)
   src/app/               interface web (phase 2, non commencee)
@@ -235,6 +236,32 @@ Decouper ainsi permet trois sorties avec un seul calcul : canvas dans l'interfac
 un rapport, CSV pour un tableur. Une serie est decimee a `chart.points.max` points par un
 pas regulier (premier, dernier, pas constant) : ni une moyenne glissante ni un tirage
 aleatoire, qui changeraient la courbe ou la rendraient irreproductible.
+
+### 8.3 Troisieme module : nourriture, energie, capacite de charge
+
+`src/engine/forage.ts` simule ce que le corpus d'inspiration met en scene : des creatures
+qui doivent trouver de la nourriture chaque jour, avec des traits qui coutent.
+
+```
+cout(speed, size)  = moveCost * speed^2 * size
+trouve(sense, F)   = F / (F + halfSaturation)      rendements decroissants
+mort si trouve = 0 ; energie = initialEnergy + trouve*foodEnergy - cout
+reproduction si trouve >= 2 et energie > 0
+```
+
+La **capacite de charge n'est pas un parametre** : elle emerge de `foodPerDay`. Deux
+versions ont echoue avant celle-ci, et la mesure dit pourquoi : une energie qui s'accumule
+sans plafond a produit 1977 creatures pour 40 nourritures par jour, et un plafond
+proportionnel a la taille en a produit 1845, parce qu'une reserve survit encore soixante
+jours sans manger. Le modele retenu est celui du corpus : **une creature qui ne trouve rien
+ce jour-la meurt**. L'energie est donc un budget quotidien.
+
+Les traits sont **quantitatifs** (trois nombres herites avec mutation gaussienne), pas
+locus par locus : ce module ne fait pas de genetique des populations, et il le declare. Les
+deux modules repondent a deux questions differentes.
+
+Sorties : population/naissances/morts, traits moyens, et **nuage de points dans l'espace des
+traits** (`ChartKind: "scatter"`), parce qu'une moyenne cache une population qui se scinde.
 
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 

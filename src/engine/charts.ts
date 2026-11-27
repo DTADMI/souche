@@ -12,7 +12,7 @@ import type { GenerationStats, SimulationState } from "./types";
  * motif, et chaque sortie decide du rendu.
  */
 
-export type ChartKind = "line" | "area" | "bars";
+export type ChartKind = "line" | "area" | "bars" | "scatter";
 
 export interface ChartPoint {
   x: number;
@@ -180,7 +180,56 @@ export function distributionChart(state: SimulationState, bins = 12): ChartSpec 
   };
 }
 
+/**
+ * Nuage de points : chaque individu est un point dans l'espace des traits observes.
+ *
+ * POURQUOI CE GRAPHIQUE EXISTE
+ * Une moyenne cache une population qui se scinde. Le nuage montre les groupes, les
+ * extremes et les trous que deux courbes moyennes effacent. C'est la forme que le
+ * corpus d'inspiration utilise pour suivre plusieurs traits a la fois.
+ */
+export function scatterChart(
+  state: SimulationState,
+  options: { xLabel?: string; yLabel?: string; title?: string; fitnessOf?: (individual: SimulationState["individuals"][number]) => number } = {}
+): ChartSpec {
+  const points = state.individuals.map((individual) => ({
+    x: phenotypeOf(individual.genotype, state.config),
+    y: options.fitnessOf ? options.fitnessOf(individual) : individual.deme,
+  }));
+
+  return {
+    id: "scatter",
+    kind: "scatter",
+    title: options.title ?? "Espace des phenotypes",
+    xLabel: options.xLabel ?? "phenotype",
+    yLabel: options.yLabel ?? "sous-population",
+    series: [{ label: "individus", color: CHART_COLORS.phenotype, points }],
+    note: "Un point par individu : une moyenne tracee sur ce meme graphique masquerait un groupe separe.",
+  };
+}
+
+/** Nuage generique, pour les modules qui n'ont pas de genotype (ex. module de nourriture). */
+export function scatterOf(
+  id: string,
+  title: string,
+  xLabel: string,
+  yLabel: string,
+  points: Array<{ x: number; y: number }>,
+  color: string = CHART_COLORS.phenotype,
+  note?: string
+): ChartSpec {
+  return {
+    id,
+    kind: "scatter",
+    title,
+    xLabel,
+    yLabel,
+    series: [{ label: "individus", color, points }],
+    note: note ?? "Un point par individu.",
+  };
+}
+
 /** Toutes les sorties graphiques d'une execution, pretes a dessiner. */
 export function chartsForRun(state: SimulationState): ChartSpec[] {
-  return [...chartsForHistory(state.history), distributionChart(state)];
+  return [...chartsForHistory(state.history), distributionChart(state), scatterChart(state)];
 }
