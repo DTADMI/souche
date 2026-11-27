@@ -1,5 +1,9 @@
+import { useMemo } from "react";
+
 import type { ChartSpec } from "../../engine/charts";
+import { localizeCharts } from "../charts/localize";
 import { useI18n } from "../i18n";
+import { chartsToCsv, downloadText } from "../lib/export";
 
 /**
  * Chemin sans canvas : les memes grandeurs en table.
@@ -10,8 +14,9 @@ import { useI18n } from "../i18n";
  * qu'on peut relire apres coup. On n'y montre que les 20 dernieres valeurs : la table
  * complete est exportable en CSV (tache P2-07).
  */
-export function DataView({ charts }: { charts: ChartSpec[] }) {
-  const { t } = useI18n();
+export function DataView({ charts: source }: { charts: ChartSpec[] }) {
+  const { t, td, has, number } = useI18n();
+  const charts = useMemo(() => localizeCharts(source, { td, has }), [source, td, has]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -20,6 +25,15 @@ export function DataView({ charts }: { charts: ChartSpec[] }) {
         <p className="text-sm" style={{ color: "var(--souche-muted)" }}>
           {t("data.caption")}
         </p>
+        <button
+          type="button"
+          className="mt-2 rounded-md border px-3 py-1.5 text-sm"
+          style={{ borderColor: "var(--souche-border)" }}
+          title={t("export.csv")}
+          onClick={() => downloadText("souche-donnees.csv", chartsToCsv(charts), "text/csv")}
+        >
+          {t("export.csv")}
+        </button>
       </div>
 
       {charts.length === 0 ? <p className="text-sm">{t("data.empty")}</p> : null}
@@ -53,11 +67,11 @@ export function DataView({ charts }: { charts: ChartSpec[] }) {
                   {tail.map((point, index) => (
                     <tr key={`${chart.id}-${index}`} className="border-t" style={{ borderColor: "var(--souche-border)" }}>
                       <th scope="row" className="px-2 py-1 text-left font-normal">
-                        {formatNumber(point.x)}
+                        {formatNumber(point.x, number)}
                       </th>
                       {chart.series.map((item) => (
                         <td key={item.label} className="px-2 py-1 text-right">
-                          {formatNumber(item.points[index]?.y ?? Number.NaN)}
+                          {formatNumber(item.points[index]?.y ?? Number.NaN, number)}
                         </td>
                       ))}
                     </tr>
@@ -72,8 +86,7 @@ export function DataView({ charts }: { charts: ChartSpec[] }) {
   );
 }
 
-function formatNumber(value: number): string {
+function formatNumber(value: number, format: (value: number, decimals: number) => string): string {
   if (!Number.isFinite(value)) return "-";
-  if (Math.abs(value) >= 100) return String(Math.round(value));
-  return value.toFixed(2);
+  return format(value, Math.abs(value) >= 100 ? 0 : 2);
 }

@@ -40,20 +40,20 @@
 | P2-03 | Vue « monde » : carte des demes, optimum, phenotype local | **attente** : depend de P2-01 | - | ☐ |
 | P2-04 | Vue « donnees » : table sans canvas, chemin accessible | | `views/DataView.tsx` | ✅ |
 | P2-05 | Controles : lecture/pause, pas a pas, vitesse, reinitialiser | | `hooks/useEvolution.ts`, `App.tsx` | ✅ |
-| P2-06 | Editeur de configuration avec bornes lues du registre | **attente** : prochaine passe de l'interface (six scenarios figes remplacent aujourd'hui l'editeur) | `LIMITS` fournit deja les bornes | ☐ |
-| P2-07 | Export CSV et import/export de configuration | **attente** : la table existe (P2-04) ; restent le bouton et le format stable | `config-io.ts` deja ecrit cote moteur | ☐ |
-| P2-08 | i18n FR/EN, aucune chaine en dur | **attente** : l'interface est traduite ; restent les libelles produits par le moteur (titres et notes de graphiques, libelles de scenarios) | `i18n.tsx`, tache P2-12 | ☐ |
+| P2-06 | Editeur de configuration avec bornes lues du registre | | `views/SettingsPanel.tsx` ; refus nomme verifie a l'ecran (5000 individus refuse) | ✅ |
+| P2-07 | Export CSV et import/export de configuration | | `lib/export.ts` (9 tests) ; CSV au format long, configuration JSON | ✅ |
+| P2-08 | i18n FR/EN, aucune chaine en dur | | `i18n.tsx` (parite verifiee par le typage), `charts/localize.ts`, test de couverture EN | ✅ |
 | P2-09 | Mobile d'abord, valide a 320 px, une seule zone de defilement | | mesure : `scrollWidth == innerWidth` a 320 et 375 px | ✅ |
 | P2-10 | Accessibilite : clavier complet, `aria-live`, `prefers-reduced-motion` | | raccourcis Espace, S, R, 1-3 et ?, `role=status`, CSS de mouvement reduit | ✅ |
 | P2-11 | Onglet « contagion » : SIR, R0 et courbes | | `views/ContagionView.tsx` (la ville de blobs reste P4-09 et P7-04) | ✅ |
-| P2-12 | Sortir les libelles des graphiques du moteur vers l'interface | **attente** : mecanique, mais touche une douzaine de chaines dans quatre modules ; merite sa passe | `charts.ts`, `epidemic.ts`, `forage.ts`, `presets.ts` | ☐ |
+| P2-12 | Sortir les libelles des graphiques du moteur vers l'interface | | `charts/localize.ts`, `tests/localize.test.ts` (5 tests) ; traduction par identifiant stable, repli sur le moteur | ✅ |
 
 ## P3 - Fonctionnalites et personnalisation
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
 | P3-01 | Scenarios sauvegardables et partageables par URL | **assumee** : le stockage local reste opt-in, une URL partageable suffit pour le partage | - | ☐ |
-| P3-02 | Mecanismes activables a la carte (registre ferme, pas de code charge) | **attente** : depend de P2-06 (editeur de configuration) | - | ☐ |
+| P3-02 | Mecanismes activables a la carte (registre ferme, pas de code charge) | **attente** : l'editeur existe ; il manque le registre de mecanismes cote moteur, et un mecanisme non branche serait un mensonge d'interface | `concepts.ts` | ☐ |
 | P3-03 | Comparaison de deux executions (meme graine, un mecanisme de plus) | **attente** : depend de P2-02 (les courbes doivent exister pour se superposer) | - | ☐ |
 | P3-04 | Enregistrement d'une session en images (GIF ou WebM) | **assumee** : cout de mise en oeuvre eleve pour un benefice de demonstration | - | ☐ |
 | P3-05 | Concepts composables (seuls ou combines, ordre explicite) | | `src/engine/concepts.ts`, `tests/concepts-charts.test.ts` | ✅ |

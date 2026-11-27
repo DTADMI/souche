@@ -8,6 +8,7 @@ import { useI18n } from "./i18n";
 import { ContagionView } from "./views/ContagionView";
 import { CurvesView } from "./views/CurvesView";
 import { DataView } from "./views/DataView";
+import { SettingsPanel } from "./views/SettingsPanel";
 
 type Tab = "curves" | "data" | "contagion";
 
@@ -19,6 +20,7 @@ export function App() {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("curves");
   const [helpOpen, setHelpOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const evolution = useEvolution(PRESETS[0]!);
   const epidemic = useEpidemic(EPIDEMIC_PRESET);
 
@@ -108,6 +110,16 @@ export function App() {
         ))}
         <button
           type="button"
+          onClick={() => setSettingsOpen((value) => !value)}
+          aria-expanded={settingsOpen}
+          title={t("settings.title")}
+          className="rounded-md border px-2.5 py-1.5 text-sm"
+          style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)" }}
+        >
+          {t("settings.title")}
+        </button>
+        <button
+          type="button"
           onClick={() => setHelpOpen((value) => !value)}
           aria-expanded={helpOpen}
           title={`${t("tab.help")} (?)`}
@@ -157,6 +169,17 @@ export function App() {
           {t("control.shortcuts")}
         </span>
       </div>
+
+      {settingsOpen ? (
+        <SettingsPanel
+          config={evolution.state.config}
+          onApply={(config) => {
+            evolution.applyConfig(config);
+            setTab("curves");
+          }}
+          onClose={() => setSettingsOpen(false)}
+        />
+      ) : null}
 
       <main className="flex-1">
         <section id="panel-curves" aria-labelledby="tab-curves" hidden={tab !== "curves"}>

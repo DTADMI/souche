@@ -32,6 +32,7 @@ export interface EvolutionControls {
   reset: () => void;
   setSpeed: (value: number) => void;
   setPreset: (preset: Preset) => void;
+  applyConfig: (config: Preset["config"]) => void;
 }
 
 /**
@@ -97,7 +98,25 @@ export function useEvolution(initial: Preset = PRESETS[0]!): EvolutionControls {
     [reset]
   );
 
+  /**
+   * Applique une configuration ecrite a la main. Le scenario affiche devient
+   * « personnalise » : sans cela, l'interface pretendrait montrer un scenario du catalogue
+   * alors qu'elle montre autre chose, et le select mentirait.
+   */
+  const applyConfig = useCallback((config: Preset["config"]) => {
+    const custom: Preset = {
+      id: "personnalise",
+      label: "Reglages personnalises",
+      description: "Configuration ecrite a la main, verifiee contre le registre de limites.",
+      config,
+    };
+    setPresetState(custom);
+    setRunning(false);
+    cacheRef.current = createDefaultFitnessCache();
+    setState(warmStart(custom, cacheRef.current));
+  }, []);
+
   const charts = useMemo(() => chartsForRun(state), [state]);
 
-  return { state, running, speed, preset, charts, play, pause, toggle, step, reset: () => reset(), setSpeed, setPreset };
+  return { state, running, speed, preset, charts, play, pause, toggle, step, reset: () => reset(), setSpeed, setPreset, applyConfig };
 }

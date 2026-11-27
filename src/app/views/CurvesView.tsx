@@ -1,11 +1,17 @@
+import { useMemo } from "react";
+
 import { ChartCanvas } from "../charts/ChartCanvas";
+import { localizeCharts } from "../charts/localize";
 import { PRESETS } from "../../engine/index";
 import { useI18n } from "../i18n";
 import type { EvolutionControls } from "../hooks/useEvolution";
 
 /** Vue « courbes » : ce que le mecanisme produit, un graphique par grandeur. */
 export function CurvesView({ controls, onShowData }: { controls: EvolutionControls; onShowData: () => void }) {
-  const { t } = useI18n();
+  const { t, td, has } = useI18n();
+  const translator = { td, has };
+  const charts = useMemo(() => localizeCharts(controls.charts, translator), [controls.charts, t, has]);
+  const options = controls.preset.id === "personnalise" ? [...PRESETS, controls.preset] : PRESETS;
 
   return (
     <div className="flex flex-col gap-4">
@@ -17,14 +23,14 @@ export function CurvesView({ controls, onShowData }: { controls: EvolutionContro
             style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)", color: "var(--souche-text)" }}
             value={controls.preset.id}
             onChange={(event) => {
-              const found = PRESETS.find((preset) => preset.id === event.target.value);
+              const found = options.find((preset) => preset.id === event.target.value);
               if (found) controls.setPreset(found);
             }}
-            title={controls.preset.description}
+            title={has(`preset.${controls.preset.id}.description`) ? td(`preset.${controls.preset.id}.description`) : controls.preset.description}
           >
-            {PRESETS.map((preset) => (
+            {options.map((preset) => (
               <option key={preset.id} value={preset.id}>
-                {preset.label}
+                {has(`preset.${preset.id}.label`) ? td(`preset.${preset.id}.label`) : preset.label}
               </option>
             ))}
           </select>
@@ -53,11 +59,11 @@ export function CurvesView({ controls, onShowData }: { controls: EvolutionContro
       </div>
 
       <p className="text-sm leading-relaxed" style={{ color: "var(--souche-muted)" }}>
-        {controls.preset.description}
+        {has(`preset.${controls.preset.id}.description`) ? td(`preset.${controls.preset.id}.description`) : controls.preset.description}
       </p>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        {controls.charts.map((chart) => (
+        {charts.map((chart) => (
           <ChartCanvas key={chart.id} spec={chart} />
         ))}
       </div>
