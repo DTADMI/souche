@@ -35,17 +35,18 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P2-01 | Coquille Vite + React 19 + Tailwind 4, charte NF | **decision** : la pile UI n'est pas encore arretee (Vite simple contre Tauri des l'ouverture) | - | ☐ |
-| P2-02 | Vue « courbes » : phenotype moyen, variance, Fst par generation | **attente** : depend de P2-01 | - | ☐ |
+| P2-01 | Coquille Vite + React 19 + Tailwind 4, charte NF | | `vite.config.ts`, `src/app/main.tsx` ; decision en `architecture.md` 8.4 | ✅ |
+| P2-02 | Vue « courbes » : phenotype moyen, variance, Fst par generation | | `views/CurvesView.tsx` | ✅ |
 | P2-03 | Vue « monde » : carte des demes, optimum, phenotype local | **attente** : depend de P2-01 | - | ☐ |
-| P2-04 | Vue « donnees » : table sans canvas, chemin accessible | **attente** : depend de P2-01 | - | ☐ |
-| P2-05 | Controles : lecture/pause, pas a pas, vitesse, reinitialiser | **attente** : depend de P2-01 | - | ☐ |
-| P2-06 | Editeur de configuration avec bornes lues du registre | **attente** : depend de P2-01 | - | ☐ |
-| P2-07 | Export CSV et import/export de configuration | **attente** : depend de P2-01 | - | ☐ |
-| P2-08 | i18n FR/EN, aucune chaine en dur | **attente** : depend de P2-01 | - | ☐ |
-| P2-09 | Mobile d'abord, valide a 320 px, une seule zone de defilement | **attente** : depend de P2-01 | - | ☐ |
-| P2-10 | Accessibilite : clavier complet, `aria-live`, `prefers-reduced-motion` | **attente** : depend de P2-01 | `docs/technical/architecture.md` section 6 | ☐ |
-| P2-11 | Onglet « contagion » : SIR, R0, courbes et ville de blobs | **attente** : depend de P2-01 et P4-09 | `src/engine/epidemic.ts` | ☐ |
+| P2-04 | Vue « donnees » : table sans canvas, chemin accessible | | `views/DataView.tsx` | ✅ |
+| P2-05 | Controles : lecture/pause, pas a pas, vitesse, reinitialiser | | `hooks/useEvolution.ts`, `App.tsx` | ✅ |
+| P2-06 | Editeur de configuration avec bornes lues du registre | **attente** : prochaine passe de l'interface (six scenarios figes remplacent aujourd'hui l'editeur) | `LIMITS` fournit deja les bornes | ☐ |
+| P2-07 | Export CSV et import/export de configuration | **attente** : la table existe (P2-04) ; restent le bouton et le format stable | `config-io.ts` deja ecrit cote moteur | ☐ |
+| P2-08 | i18n FR/EN, aucune chaine en dur | **attente** : l'interface est traduite ; restent les libelles produits par le moteur (titres et notes de graphiques, libelles de scenarios) | `i18n.tsx`, tache P2-12 | ☐ |
+| P2-09 | Mobile d'abord, valide a 320 px, une seule zone de defilement | | mesure : `scrollWidth == innerWidth` a 320 et 375 px | ✅ |
+| P2-10 | Accessibilite : clavier complet, `aria-live`, `prefers-reduced-motion` | | raccourcis Espace, S, R, 1-3 et ?, `role=status`, CSS de mouvement reduit | ✅ |
+| P2-11 | Onglet « contagion » : SIR, R0 et courbes | | `views/ContagionView.tsx` (la ville de blobs reste P4-09 et P7-04) | ✅ |
+| P2-12 | Sortir les libelles des graphiques du moteur vers l'interface | **attente** : mecanique, mais touche une douzaine de chaines dans quatre modules ; merite sa passe | `charts.ts`, `epidemic.ts`, `forage.ts`, `presets.ts` | ☐ |
 
 ## P3 - Fonctionnalites et personnalisation
 
@@ -85,9 +86,9 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | **attente** : depend de P2-01 (la coquille web) | `architecture.md` section 9 | ☐ |
+| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | **attente** : palette et formes de panneaux posees ; il manque les creatures (P7-04) | `styles.css` | ☐ |
 | P7-02 | Controle automatise du contraste (WCAG AA) sur la palette | **attente** : depend de P7-01 | - | ☐ |
-| P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | **attente** : depend de P2-01 | - | ☐ |
+| P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | | `charts/ChartCanvas.tsx`, `charts/geometry.ts` (12 tests) | ✅ |
 | P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | **attente** : depend de P2-01 | - | ☐ |
 | P7-05 | Verifier que la couleur n'est jamais le seul canal (niveaux de gris, motifs) | **attente** : depend de P7-04 | - | ☐ |
 
@@ -104,11 +105,11 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P6-01 | En-tetes de securite et CSP avec la coquille web | **attente** : depend de P2-01 | - | ☐ |
+| P6-01 | En-tetes de securite et CSP avec la coquille web | **attente** : la coquille ne charge rien d'externe ; la CSP se pose avec l'hebergement | `vite.config.ts` | ☐ |
 | P6-02 | Audit d'accessibilite automatise (axe) dans la CI | **attente** : depend de P2-01 | - | ☐ |
-| P6-03 | Mesure de performance versionnee (budget de 16 ms) | **attente** : depend de P2-01 | - | ☐ |
+| P6-03 | Mesure de performance versionnee (budget de 16 ms) | **attente** : l'application tourne ; la mesure doit etre versionnee et comparee, pas constatee | `LIMITS` porte les valeurs mesurees | ☐ |
 | P6-04 | Journal de versions et licence ecrite | **humaine** : la licence du projet est une decision de direction | - | ☐ |
-| P6-05 | Installation desktop (Tauri) si le besoin est confirme | **decision** : inutile tant que le produit vit dans le navigateur | - | ☐ |
+| P6-05 | Installation desktop (Tauri) si le besoin est confirme | **decision** : inutile tant que le produit vit dans le navigateur, et la decision P2-01 le dit | - | ☐ |
 
 ## R - Recherche
 

@@ -1,0 +1,195 @@
+import { useCallback, useEffect, useState } from "react";
+
+import { PRESETS } from "../engine/index";
+import { LIMITS } from "../engine/limits";
+import { useEvolution } from "./hooks/useEvolution";
+import { EPIDEMIC_PRESET, useEpidemic } from "./hooks/useEpidemic";
+import { useI18n } from "./i18n";
+import { ContagionView } from "./views/ContagionView";
+import { CurvesView } from "./views/CurvesView";
+import { DataView } from "./views/DataView";
+
+type Tab = "curves" | "data" | "contagion";
+
+/**
+ * Coquille de l'application : trois vues, une barre de commandes qui reste visible, et
+ * une ligne d'etat annoncee (aria-live) pour que rien ne se passe en silence.
+ */
+export function App() {
+  const { t } = useI18n();
+  const [tab, setTab] = useState<Tab>("curves");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const evolution = useEvolution(PRESETS[0]!);
+  const epidemic = useEpidemic(EPIDEMIC_PRESET);
+
+  const isContagion = tab === "contagion";
+  const running = isContagion ? epidemic.running : evolution.running;
+
+  const toggle = useCallback(() => {
+    if (isContagion) epidemic.toggle();
+    else evolution.toggle();
+  }, [epidemic, evolution, isContagion]);
+
+  const step = useCallback(() => {
+    if (isContagion) epidemic.step();
+    else evolution.step();
+  }, [epidemic, evolution, isContagion]);
+
+  const reset = useCallback(() => {
+    if (isContagion) epidemic.reset();
+    else evolution.reset();
+  }, [epidemic, evolution, isContagion]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "SELECT" || target.tagName === "TEXTAREA")) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === " " || event.code === "Space") {
+        event.preventDefault();
+        toggle();
+      } else if (event.key === "s" || event.key === "S") {
+        step();
+      } else if (event.key === "r" || event.key === "R") {
+        reset();
+      } else if (event.key === "?") {
+        setHelpOpen((value) => !value);
+      } else if (event.key === "1") setTab("curves");
+      else if (event.key === "2") setTab("data");
+      else if (event.key === "3") setTab("contagion");
+      else if (event.key === "Escape") setHelpOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [reset, step, toggle]);
+
+  const generation = evolution.state.generation;
+  const population = evolution.state.individuals.length;
+  const day = epidemic.daily?.day ?? 0;
+  const infected = epidemic.daily?.infected ?? 0;
+
+  return (
+    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-4 px-3 py-4 sm:px-5 sm:py-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("app.title")}</h1>
+        <p className="text-sm" style={{ color: "var(--souche-muted)" }}>
+          {t("app.subtitle")}
+        </p>
+        <p className="text-xs" style={{ color: "var(--souche-muted)" }}>
+          {t("app.privacy")}
+        </p>
+      </header>
+
+      <nav aria-label={t("app.title")} className="flex flex-wrap items-center gap-1 pb-1">
+        {(
+          [
+            { id: "curves" as Tab, label: t("tab.curves"), key: "1" },
+            { id: "data" as Tab, label: t("tab.data"), key: "2" },
+            { id: "contagion" as Tab, label: t("tab.contagion"), key: "3" },
+          ] as const
+        ).map((entry) => (
+          <button
+            key={entry.id}
+            id={`tab-${entry.id}`}
+            type="button"
+            aria-pressed={tab === entry.id}
+            aria-controls={`panel-${entry.id}`}
+            onClick={() => setTab(entry.id)}
+            title={`${entry.label} (${entry.key})`}
+            className="rounded-md border px-3 py-1.5 text-sm transition-colors"
+            style={{
+              borderColor: tab === entry.id ? "var(--souche-accent)" : "var(--souche-border)",
+              background: tab === entry.id ? "color-mix(in srgb, var(--souche-accent) 12%, transparent)" : "var(--souche-panel)",
+              color: "var(--souche-text)",
+            }}
+          >
+            {entry.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setHelpOpen((value) => !value)}
+          aria-expanded={helpOpen}
+          title={`${t("tab.help")} (?)`}
+          className="ml-auto rounded-md border px-2.5 py-1.5 text-sm"
+          style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)" }}
+        >
+          {t("tab.help")}
+        </button>
+      </nav>
+
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border px-2 py-2"
+        style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)" }}>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-pressed={running}
+          title={`${running ? t("control.pause") : t("control.play")} (Espace)`}
+          className="rounded-md border px-3 py-1.5 text-sm font-medium"
+          style={{ borderColor: "var(--souche-accent)", color: "var(--souche-text)" }}
+        >
+          {running ? t("control.pause") : t("control.play")}
+        </button>
+        <button
+          type="button"
+          onClick={step}
+          title={`${t("control.step")} (S)`}
+          className="rounded-md border px-3 py-1.5 text-sm"
+          style={{ borderColor: "var(--souche-border)" }}
+        >
+          {t("control.step")}
+        </button>
+        <button
+          type="button"
+          onClick={reset}
+          title={`${t("control.reset")} (R)`}
+          className="rounded-md border px-3 py-1.5 text-sm"
+          style={{ borderColor: "var(--souche-border)" }}
+        >
+          {t("control.reset")}
+        </button>
+        <p className="text-xs" style={{ color: "var(--souche-muted)" }} aria-live="polite" role="status">
+          {isContagion
+            ? `${t("status.day", { day })} · ${t("status.infected", { count: infected })}`
+            : `${t("status.generation", { generation })} · ${t("status.population", { count: population })}`}
+        </p>
+        <span className="ml-auto hidden text-xs sm:inline" style={{ color: "var(--souche-muted)" }}>
+          {t("control.shortcuts")}
+        </span>
+      </div>
+
+      <main className="flex-1">
+        <section id="panel-curves" aria-labelledby="tab-curves" hidden={tab !== "curves"}>
+          <CurvesView controls={evolution} onShowData={() => setTab("data")} />
+        </section>
+        <section id="panel-data" aria-labelledby="tab-data" hidden={tab !== "data"}>
+          <DataView charts={isContagion ? epidemic.charts : evolution.charts} />
+        </section>
+        <section id="panel-contagion" aria-labelledby="tab-contagion" hidden={tab !== "contagion"}>
+          <ContagionView epidemic={epidemic} />
+        </section>
+      </main>
+
+      {helpOpen ? (
+        <section
+          aria-label={t("help.title")}
+          className="rounded-lg border p-3 text-sm"
+          style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)" }}
+        >
+          <h2 className="text-sm font-semibold">{t("help.title")}</h2>
+          <p className="mt-1 leading-relaxed" style={{ color: "var(--souche-muted)" }}>
+            {t("help.body")}
+          </p>
+          <h3 className="mt-3 text-sm font-semibold">{t("limits.title")}</h3>
+          <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--souche-muted)" }}>
+            {t("limits.body")} ({LIMITS["population.max"].value} / {LIMITS["loci.max"].value})
+          </p>
+        </section>
+      ) : null}
+
+      <footer className="text-xs" style={{ color: "var(--souche-muted)" }}>
+        {t("app.privacy")}
+      </footer>
+    </div>
+  );
+}

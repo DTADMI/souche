@@ -263,6 +263,25 @@ deux modules repondent a deux questions differentes.
 Sorties : population/naissances/morts, traits moyens, et **nuage de points dans l'espace des
 traits** (`ChartKind: "scatter"`), parce qu'une moyenne cache une population qui se scinde.
 
+### 8.4 Pile de l'interface : la decision (P2-01)
+
+**Vite + React 19 + TypeScript + Tailwind 4, dans le navigateur. Tauri plus tard, et
+seulement si un besoin mesure apparait.**
+
+Trois raisons, dans cet ordre :
+
+1. **Le produit doit s'ouvrir en un lien.** Un simulateur qu'on installe avant de voir une
+   courbe perd la moitie de son public, et un projet Tauri des l'ouverture double la
+   surface (deux cibles, deux signatures, deux mises a jour) avant la premiere image.
+2. **Le moteur ne connait pas l'interface.** Aucun fichier de `src/engine/` n'importe React :
+   c'est ce qui permettra la version desktop plus tard sans reecrire la simulation.
+3. **La famille est deja en Vite + Tailwind** (dice-forge, rempart) : une pile de plus
+   serait une exception a maintenir, pas une liberte.
+
+Ce que la decision engage : le calcul reste dans l'onglet du navigateur (donc **aucun
+serveur**, donc aucune donnee envoyee), et le budget de 16 ms par image devient la
+contrainte de reference.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

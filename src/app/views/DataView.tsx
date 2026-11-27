@@ -1,0 +1,79 @@
+import type { ChartSpec } from "../../engine/charts";
+import { useI18n } from "../i18n";
+
+/**
+ * Chemin sans canvas : les memes grandeurs en table.
+ *
+ * POURQUOI CE N'EST PAS UN DOUBLON
+ * Une toile est invisible pour un lecteur d'ecran, non copiable et non exportable. Cette
+ * vue porte les memes nombres, ce qui en fait le chemin d'accessibilite ET la sortie
+ * qu'on peut relire apres coup. On n'y montre que les 20 dernieres valeurs : la table
+ * complete est exportable en CSV (tache P2-07).
+ */
+export function DataView({ charts }: { charts: ChartSpec[] }) {
+  const { t } = useI18n();
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div>
+        <h2 className="text-base font-semibold">{t("data.title")}</h2>
+        <p className="text-sm" style={{ color: "var(--souche-muted)" }}>
+          {t("data.caption")}
+        </p>
+      </div>
+
+      {charts.length === 0 ? <p className="text-sm">{t("data.empty")}</p> : null}
+
+      {charts.map((chart) => {
+        const series = chart.series.map((item) => item.label);
+        const points = chart.series[0]?.points ?? [];
+        const tail = points.slice(-20);
+
+        return (
+          <section key={chart.id} aria-labelledby={`data-${chart.id}`} className="flex flex-col gap-2">
+            <h3 id={`data-${chart.id}`} className="text-sm font-medium">
+              {chart.title}
+            </h3>
+            <div className="overflow-x-auto rounded-lg border" style={{ borderColor: "var(--souche-border)" }}>
+              <table className="w-full text-xs">
+                <caption className="sr-only">{chart.title}</caption>
+                <thead>
+                  <tr style={{ color: "var(--souche-muted)" }}>
+                    <th scope="col" className="px-2 py-1 text-left">
+                      {chart.xLabel}
+                    </th>
+                    {series.map((label) => (
+                      <th key={label} scope="col" className="px-2 py-1 text-right">
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tail.map((point, index) => (
+                    <tr key={`${chart.id}-${index}`} className="border-t" style={{ borderColor: "var(--souche-border)" }}>
+                      <th scope="row" className="px-2 py-1 text-left font-normal">
+                        {formatNumber(point.x)}
+                      </th>
+                      {chart.series.map((item) => (
+                        <td key={item.label} className="px-2 py-1 text-right">
+                          {formatNumber(item.points[index]?.y ?? Number.NaN)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function formatNumber(value: number): string {
+  if (!Number.isFinite(value)) return "-";
+  if (Math.abs(value) >= 100) return String(Math.round(value));
+  return value.toFixed(2);
+}

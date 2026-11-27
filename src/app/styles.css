@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Palette du produit : douce, lisible, et jamais le seul canal d'information. */
+:root {
+  --souche-bg: #0b1220;
+  --souche-panel: #101a2c;
+  --souche-border: #22304a;
+  --souche-text: #e8eefc;
+  --souche-muted: #9aa8c4;
+  --souche-accent: #7dd3fc;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --souche-bg: #f7f9fc;
+    --souche-panel: #ffffff;
+    --souche-border: #d6deea;
+    --souche-text: #12203a;
+    --souche-muted: #4b5b78;
+    --souche-accent: #0e7490;
+  }
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--souche-bg);
+  color: var(--souche-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
