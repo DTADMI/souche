@@ -1,0 +1,23 @@
+{
+  "name": "souche",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Souche - simulateur d'evolution : populations, selection, derive, migration, speciation",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "demo": "tsx src/cli/run.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.8",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  }
+}

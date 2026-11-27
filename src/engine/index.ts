@@ -1,0 +1,30 @@
+/**
+ * API publique du moteur Souche.
+ *
+ * Tout ce qui est exporte ici est PUR ou explicitement etatique (une simulation est
+ * un etat qu'on fait avancer). Aucune dependance au DOM, a React ou au stockage :
+ * le meme moteur doit tourner dans un onglet, dans un test et en ligne de commande.
+ */
+export { createRng, type Rng } from "./rng";
+export { LIMITS, limit, type LimitId } from "./limits";
+export {
+  genotypeLength,
+  mutateInPlace,
+  phenotypeOf,
+  randomGenotype,
+  recombine,
+} from "./genome";
+export { mateWeight, optimumFor, viabilityWeight } from "./fitness";
+export { computeStats, expectedHeterozygosity, fixationCount, fst, observedHeterozygosity } from "./stats";
+export { createSimulation, run, stateDigest, stepGeneration, type StepOptions } from "./simulation";
+export { validateConfig, type ValidationResult } from "./validate";
+export { parseConfigJson, serializeConfig, type ConfigImport } from "./config-io";
+export { createDefaultFitnessCache, createFitnessCache, type FitnessCache } from "./fitness-cache";
+export { createObserver, digest, type Observer, type ObserverSummary } from "./observer";
+export { PRESETS, presetById, type Preset } from "./presets";
+export type {
+  GenerationStats,
+  Individual,
+  SimulationState,
+  SoucheConfig,
+} from "./types";

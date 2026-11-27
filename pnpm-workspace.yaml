@@ -1,0 +1,8 @@
+packages:
+  - "."
+
+# Aucun paquet partage entre projets (regle NF : copier, jamais dependre).
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild

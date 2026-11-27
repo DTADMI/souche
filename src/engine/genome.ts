@@ -1,0 +1,68 @@
+import type { Rng } from "./rng";
+import type { SoucheConfig } from "./types";
+
+/**
+ * Genome diploide additif : deux alleles par locus, chacun valant 0 ou 1, et
+ * l'effet d'une copie de l'allele 1 s'ajoute au phenotype.
+ *
+ * POURQUOI CE MODELE ET PAS UN MODELE PLUS RICHE
+ * L'effet additif est le seul cas ou les equations classiques s'ecrivent
+ * exactement (reponse a la selection, decomposition de la variance). Un modele
+ * avec dominance ou epistasis est plus realiste, mais il rend chaque resultat
+ * dependant d'interactions qu'on ne peut plus attribuer a un mecanisme. Les
+ * interactions sont un module prevu, pas un point de depart.
+ */
+
+export function genotypeLength(loci: number): number {
+  return loci * 2;
+}
+
+/** Genotype aleatoire : chaque allele vaut 1 avec la probabilite `alleleFrequency1`. */
+export function randomGenotype(loci: number, alleleFrequency1: number, rng: Rng): Uint8Array {
+  const genotype = new Uint8Array(genotypeLength(loci));
+  for (let index = 0; index < genotype.length; index += 1) {
+    genotype[index] = rng.next() < alleleFrequency1 ? 1 : 0;
+  }
+  return genotype;
+}
+
+export function phenotypeOf(genotype: Uint8Array, config: SoucheConfig): number {
+  let copies = 0;
+  for (let index = 0; index < genotype.length; index += 1) {
+    copies += genotype[index] ?? 0;
+  }
+  return copies * config.effectSize;
+}
+
+/** Copie un allele du parent pour le locus donne (0 ou 1). */
+export function alleleOf(genotype: Uint8Array, locus: number, copy: 0 | 1): number {
+  return genotype[locus * 2 + copy] ?? 0;
+}
+
+/** Mutation ponctuelle : chaque allele bascule 0 <-> 1 avec la probabilite `rate`. */
+export function mutateInPlace(genotype: Uint8Array, rate: number, rng: Rng): void {
+  if (rate <= 0) return;
+  for (let index = 0; index < genotype.length; index += 1) {
+    if (rng.next() < rate) genotype[index] = 1 - (genotype[index] ?? 0);
+  }
+}
+
+/**
+ * Recombinaison libre : un enfant tire un allele au hasard chez chacun de ses deux
+ * parents, locus par locus. La recombinaison libre surestime la diversite par
+ * rapport a un genome avec liaison ; c'est declare comme limite, pas cache.
+ */
+export function recombine(
+  mother: Uint8Array,
+  father: Uint8Array,
+  config: SoucheConfig,
+  rng: Rng
+): Uint8Array {
+  const genotype = new Uint8Array(genotypeLength(config.loci));
+  for (let locus = 0; locus < config.loci; locus += 1) {
+    genotype[locus * 2] = alleleOf(mother, locus, rng.next() < 0.5 ? 0 : 1);
+    genotype[locus * 2 + 1] = alleleOf(father, locus, rng.next() < 0.5 ? 0 : 1);
+  }
+  mutateInPlace(genotype, config.mutationRate, rng);
+  return genotype;
+}

@@ -1,0 +1,221 @@
+# Souche : architecture, qualites et limites
+
+> **Owner** : Nebula Forge Digital Studio
+> **Derniere mise a jour** : 2026-11-26
+> **Statut** : conception validee, moteur scaffolde et teste. L'interface vient apres.
+
+---
+
+## 1. Responsabilite du produit
+
+**Souche fait evoluer des populations fictives sous des mecanismes explicites, et montre
+les consequences.** Une phrase, une responsabilite.
+
+Ce que cela implique, et ce que cela exclut :
+
+- l'utilisateur choisit les mecanismes et voit leur effet, donc chaque resultat est
+  **attribuable** a un mecanisme nomme ;
+- le produit ne cherche pas a *predire* une espece reelle : une simulation qui predit ment
+  sur sa precision ;
+- ce n'est pas un jeu : pas de score, pas de recompense, pas de progression a debloquer.
+
+---
+
+## 2. Structure
+
+```
+souche/
+  src/engine/            moteur pur, sans DOM, testable en ligne de commande
+    limits.ts            registre des limites, avec la mesure qui les justifie
+    types.ts             configuration, etat, statistiques
+    rng.ts               generateur deterministe (mulberry32)
+    genome.ts            genotype diploide additif, mutation, recombinaison
+    fitness.ts           viabilite gaussienne, homogamie
+    simulation.ts        le pas : selection, migration, appariement, mutation
+    stats.ts             heterozygosite, Fst, fixations, phenotype moyen
+    validate.ts          refus argumentes de configuration
+    config-io.ts         import JSON en liste blanche, export
+    fitness-cache.ts     memoisation bornee de la fonction la plus chaude
+    observer.ts          durees, evenements, empreinte deterministe
+    presets.ts           scenarios qui isolent un mecanisme
+    index.ts             API publique
+  src/cli/run.ts         demonstration sans interface (preuve que le moteur tourne)
+  src/app/               interface web (phase 2, non commencee)
+  tests/                 tests unitaires du moteur
+  docs/                  ce document, l'action-plan, la recherche
+```
+
+Regle de dependance, dans un seul sens : `limits -> types -> rng -> genome -> fitness ->
+stats -> simulation`. Aucun module du moteur n'importe l'interface, le stockage ou React.
+Consequence concrete : le meme code tourne dans un test, dans un navigateur et en ligne de
+commande, et c'est ce qui permet de verifier la biologie sans interface.
+
+---
+
+## 3. Contrat de determinisme
+
+Le moteur est **deterministe** : meme configuration, meme graine, meme histoire, octet pour
+octet. Trois consequences tenues par des tests :
+
+1. deux executions donnent la meme `history` ;
+2. l'empreinte `stateDigest` est stable et change avec la graine ;
+3. une generation ne modifie pas l'etat precedent (les fonctions renvoient un nouvel etat).
+
+Sans ce contrat, une capture d'ecran de simulation ne prouve rien et un rapport de bogue
+n'est pas reproductible.
+
+---
+
+## 4. Limites et strategies
+
+Chaque limite vit dans `src/engine/limits.ts`, avec sa raison mesuree. Le tableau ci-dessous
+est verifie mecaniquement : `tests/limits.test.ts` echoue si une grandeur du registre ne
+correspond pas a la ligne correspondante.
+
+| Identifiant | Valeur | Unite | Pourquoi cette valeur | Strategie au-dela |
+| --- | --- | --- | --- | --- |
+| `demes.max` | 32 | sous-populations | au-dela, la carte du monde devient illisible | decouper le monde en scenarios |
+| `population.max` | 8000 | individus | mesure : 10 a 14 ms par generation selon le decoupage, soit une generation par image | reduire la taille avant d'augmenter les demes |
+| `deme.size.max` | 2000 | individus | mesure : 3,7 ms par generation a 2000 individus et 8 locus | plafond de metapopulation |
+| `deme.size.min` | 4 | individus | sous 4, la derive domine tout et la selection n'a plus de matiere | avertissement dans l'interface |
+| `loci.max` | 16 | locus | au-dela, la variance expliquee n'est plus distinguable du bruit de tirage | modeles quantitatifs en phase 3 |
+| `generations.max` | 100000 | generations | a 20 generations par seconde, cela fait deja 83 minutes | sauvegarde et reprise |
+| `mutation.rate.max` | 0.1 | par allele et generation | au-dela, la mutation detruit l'information plus vite que la selection ne la construit | borne du curseur |
+| `selection.width.min` | 0.05 | unites de phenotype | en dessous, la fitness est nulle partout et la population s'eteint en une generation | avertissement, pas blocage |
+| `migration.rate.max` | 0.5 | par generation | au-dela, les sous-populations sont panmictiques : plus de structure a observer | borne du curseur |
+| `config.bytes` | 65536 | octets | une configuration tient en moins de 1 Ko | refus avant analyse |
+| `effect.size.max` | 1 | unites de phenotype | au-dela, l'optimum et la largeur de selection perdent leur sens lisible | borne de saisie |
+
+Trois strategies accompagnent ces plafonds :
+
+1. **Budget par image.** La metapopulation est plafonnee a 8000 individus : la generation
+   tient dans 16 ms, donc l'animation reste honnete au lieu de sauter des images en
+   silence. Au-dela, l'interface proposera « pas a pas » plutot que « temps reel ».
+2. **Extinction declaree.** Une population dont aucun individu n'est viable s'eteint, et
+   l'interface l'annonce. Ce n'est pas une erreur : c'est un resultat.
+3. **Presets qui isolent un mecanisme.** Plutot que de pousser les bornes pour rendre un
+   scenario spectaculaire, on propose quatre scenarios qui montrent chacun un mecanisme.
+
+---
+
+## 5. Securite
+
+Le produit n'a ni serveur, ni compte, ni base : la surface d'attaque est donc petite, et
+c'est un choix d'architecture, pas une consequence.
+
+| Risque | Mesure | Ou |
+| --- | --- | --- |
+| Fichier de configuration hostile (champ inconnu, type inattendu) | liste blanche de champs, lecture nommee, puis validation | `config-io.ts` |
+| Fichier enorme (memoire) | plafond de 64 Ko verifie avant `JSON.parse` | `config-io.ts` |
+| Configuration absurde (10^9 generations, 10^6 individus) | bornes du registre, refus argumentes | `validate.ts` |
+| Injection de code | aucun `eval`, aucune fonction envoyee dans un fichier ; les mecanismes sont un registre ferme | tout le moteur |
+| Fuite de donnees personnelles | aucune telemetrie, aucun envoi reseau, aucun identifiant ; le stockage local est opt-in (voir 7) | tout le produit |
+| Deni de service par boucle | rejet borne a 20 essais, arret a l'extinction, duree plafonnee | `simulation.ts` |
+
+Ce qui n'est **pas** couvert, et qui doit le rester dans l'action-plan : l'analyse d'un
+fichier fourni par un tiers reste une entree non fiable ; la CSP et les en-tetes de securite
+sont a poser avec la coquille web (tache `S-01`).
+
+---
+
+## 6. Accessibilite
+
+Le simulateur est un graphique anime : c'est exactement le cas ou l'accessibilite se perd.
+Quatre regles, applicables des la phase 2 :
+
+1. **La donnee existe sans le dessin.** Chaque execution produit une table et un CSV ; la
+   vue « donnees » est le chemin sans canvas, et elle porte les memes nombres.
+2. **Aucune information uniquement par la couleur.** Courbes avec motifs de trait differents
+   et etiquettes directes ; les groupes se distinguent aussi par la position ou la forme.
+3. **Mouvement maitrise.** Aucune animation ne demarre seule ; `prefers-reduced-motion`
+   remplace l'animation par un pas a pas, pas par une suppression de fonction.
+4. **Clavier complet.** Chaque commande a un raccourci affiche (play/pause, pas a pas,
+   reinitialiser, changer de vue), et un resume textuel annonce l'etat (« generation 400,
+   phenotype moyen 3,28, Fst 0,41 ») via une zone `aria-live` polie.
+
+Critere d'acceptation de la phase 2 : aucune commande sans nom accessible, et un parcours
+complet au clavier depuis le chargement de page jusqu'a l'export du CSV.
+
+---
+
+## 7. Efficacite, cache, observabilite
+
+### 7.1 Mesures
+
+| Cas | Individus | Par generation |
+| --- | --- | --- |
+| Demonstration `selection` | 300 | 0,25 ms |
+| Demonstration `clines` | 8 x 120 = 960 | 0,70 ms |
+| Plafond d'une sous-population | 2000 | 3,7 ms |
+| Plafond de metapopulation | 8000 | 10 a 14 ms |
+| Hors plafond, pour memoire | 64000 | 104 ms |
+
+### 7.2 Ce qui rend ces nombres possibles
+
+- **Tirage pondere en O(log n)** : une somme cumulative et une recherche binaire, au lieu
+  d'un parcours lineaire des poids a chaque tirage.
+- **Un seul cache de fitness par execution** (`fitness-cache.ts`) : la fonction la plus
+  appelee est memoisee, bornee a 4096 entrees, et se vide au lieu de grandir.
+- **Aucune allocation par individu au-dela du genotype** : un `Uint8Array` par enfant.
+- **Arret a l'extinction** : une simulation morte ne consomme plus rien.
+
+### 7.3 Politique de stockage local
+
+Le stockage local est **opt-in**, jamais par defaut, parce qu'un scenario peut contenir des
+notes personnelles.
+
+| Question | Regle |
+| --- | --- |
+| Quoi | la configuration seule, jamais les individus ni l'historique |
+| Ou | `localStorage`, cle versionnee `souche:v1:config` |
+| Combien | plafond de 64 Ko, verifie avant ecriture |
+| Combien de temps | expiration a 30 jours, relue et appliquee a la lecture |
+| Effacement | un bouton « oublier » efface la cle, et le dit |
+| Donnees personnelles | interdites dans les notes ; l'interface le rappelle a la saisie |
+
+### 7.4 Observabilite
+
+Trois mesures, locales, exportables, jamais envoyees :
+
+- **duree par generation** (moyenne et pic) ;
+- **evenements** : extinctions, fixations completes, generations executees ;
+- **empreinte deterministe** (`stateDigest`, FNV-1a) qui permet de comparer deux executions
+  et de dire « meme resultat » sans comparer des millions d'octets.
+
+Un rapport de bogue peut donc s'ecrire : configuration, graine, empreinte, durees. C'est ce
+qui rend un bogue reproductible sans le fichier de l'utilisateur.
+
+---
+
+## 8. Demonstration dans nebula-forge-web
+
+La vitrine NFW aura un onglet de demonstration. Deux options etaient possibles :
+
+| Option | Cout | Risque |
+| --- | --- | --- |
+| Paquet partage entre depots | un `pnpm add` croise | deux depots qui doivent deployer ensemble ; contraire a la regle NF « copier, jamais dependre » |
+| **Copie du noyau avec garde de derive** | une copie a resynchroniser | derive silencieuse, **traitee par un garde** |
+
+Choix : la copie, avec un garde. C'est le motif deja utilise pour le moteur de narration
+(`nebula-forge-web/lib/audio/` copie dans deux autres hotes, verifie par
+`scripts/check-narration-core-sync.mjs`). Ici : `souche/src/engine/` est la source
+canonique, `nebula-forge-web/lib/souche/` en est la copie, et un script echoue si les deux
+divergent.
+
+La demonstration ne montre que ce qui tient en un ecran et en 16 ms : un mecanisme par
+onglet, les quatre presets, une courbe et un resume textuel. Elle n'expose ni editeur de
+genome, ni import de fichier (surface d'attaque inutile pour une demonstration).
+
+---
+
+## 9. Ce que ce document ne resout pas
+
+- **La speciation complete** : le moteur montre une separation de phenotypes et une montee
+  du Fst, pas un isolement reproducteur (module `speciation`).
+- **La performance au-dela de 8000 individus** : une structure spatiale ou un calcul
+  vectoriel serait necessaire. Ce n'est pas un objectif : une simulation de 100 000
+  individus ne se regarde pas.
+- **Le rendu 3D** : la vue prevue est 2D (courbes, carte de demes, distribution du
+  phenotype). Un rendu 3D serait un cout de comprehension sans gain.
+- **La validation scientifique par un tiers** : les tests verifient la coherence interne et
+  des consequences analytiques connues, pas l'adequation a une population reelle.

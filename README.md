@@ -1,0 +1,61 @@
+# Souche
+
+> Simulateur d'evolution : des populations fictives, des mecanismes explicites, des
+> consequences observables.
+
+**Souche fait evoluer des populations sous des mecanismes nommes (selection, derive,
+mutation, migration, homogamie) et montre ce que chaque mecanisme produit.** Chaque
+resultat est attribuable a un mecanisme : c'est la difference entre une simulation et une
+animation.
+
+## Etat
+
+| Partie | Etat |
+| --- | --- |
+| Moteur (`src/engine`) | v0.1, 47 tests, deterministe |
+| Demonstration en ligne de commande (`src/cli`) | fonctionnelle |
+| Interface web (`src/app`) | phase 2, non commencee |
+| Onglet de demonstration dans nebula-forge-web | phase 5 |
+
+Le plan complet, avec les taches ouvertes et leur raison, est dans
+[`docs/action-plan.md`](docs/action-plan.md).
+
+## Demarrer
+
+```bash
+pnpm install
+pnpm demo            # scenario "derive" (temoin)
+pnpm demo selection  # selection directionnelle
+pnpm test            # 47 tests
+pnpm typecheck
+```
+
+`pnpm demo` ecrit un CSV dans `out/` et affiche le cout par generation ainsi qu'une
+empreinte d'etat : deux executions de la meme configuration donnent la meme empreinte.
+
+## Ce que le moteur fait, et ne fait pas
+
+Fait : genotype diploide additif, selection de viabilite gaussienne, mutation ponctuelle,
+derive par echantillonnage, migration en ilot, homogamie, statistiques (heterozygosite,
+Fst, fixations), extinction locale.
+
+Ne fait pas (declare, et planifie) : dominance, epistasis, liaison genetique, structure
+d'age, espace explicite, ecologie, structure familiale (donc pas encore de regle de
+Hamilton), speciation demontree. Les raisons sont dans
+[`docs/technical/evolution-modeles.md`](docs/technical/evolution-modeles.md).
+
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [`docs/technical/evolution-modeles.md`](docs/technical/evolution-modeles.md) | theorie, equations, comment les simuler, pieges numeriques, sources |
+| [`docs/technical/architecture.md`](docs/technical/architecture.md) | structure, limites mesurees, securite, accessibilite, efficacite, cache, observabilite |
+| [`docs/technical/naming.md`](docs/technical/naming.md) | choix du nom, candidats ecartes |
+| [`docs/technical/inspiration-videos.md`](docs/technical/inspiration-videos.md) | corpus de 38 videos, non consulte, a reprendre |
+| [`docs/action-plan.md`](docs/action-plan.md) | RAF : taches, raisons, artefacts |
+
+## Valeurs
+
+Pas de populations humaines reelles, pas de notion d'amelioration de l'espece, pas de
+classement de personnes, aucune telemetrie, aucun stockage par defaut. Ces engagements sont
+dans `docs/technical/evolution-modeles.md` (section 12) et dans `AGENTS.md`.
