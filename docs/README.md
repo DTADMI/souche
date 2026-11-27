@@ -6,7 +6,8 @@
 | `technical/evolution-modeles.md` | theorie de l'evolution, equations, facon de les simuler, pieges numeriques mesures, sources | conception et pedagogie |
 | `technical/architecture.md` | structure, concepts composables, graphiques, limites mesurees, securite, accessibilite, efficacite, cache, observabilite, direction visuelle | ingenierie |
 | `technical/naming.md` | choix du nom, candidats ecartes et pourquoi | produit |
-| `technical/inspiration-videos.md` | corpus de 38 videos, non consulte, methode de reprise | recherche |
+| `technical/inspiration-videos.md` | corpus de 37 videos traite : ce qu'il dit, ce qu'on en fait, ce qu'il ne donne pas | recherche |
+| `reference/youtube-corpus.md` | index genere des 37 videos (28 transcriptions, 7 descriptions, 2 indisponibles) | recherche |
 
 ## Conventions
 

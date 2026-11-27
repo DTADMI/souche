@@ -72,6 +72,14 @@
 | P4-08 | Contagion SIR agent par agent, avec R0 et graphiques | | `src/engine/epidemic.ts`, `tests/epidemic.test.ts` | ✅ |
 | P4-09 | Ville de blobs (agents places, contagion visible par contact) | **attente** : depend de P2-01 et du rendu P7-04 | - | ☐ |
 | P4-10 | Pathogene qui evolue (virulence, echappement) | **decision** : mecanisme a choisir avant de coder | - | ☐ |
+| P4-11 | `foraging` : nourriture, energie, survie, reproduction a deux pieces, capacite de charge emergente | **attente** : depend de P4-03 (la taille de population doit pouvoir varier) | spec : `inspiration-videos.md` section 3 | ☐ |
+| P4-12 | `scatter` : nuage de points dans l'espace des traits (vitesse, taille, perception) | **attente** : depend de P2-01 pour le rendu, mais la spec de graphique peut etre ecrite avant | - | ☐ |
+| P4-13 | `rps` : avantage dependant de la frequence (pierre-papier-ciseaux) | **attente** : depend d'un champ `strategie` sur l'individu | - | ☐ |
+| P4-14 | `greenbeard` : appariement sur un marqueur visible, altruisme entre porteurs | **attente** : depend de P4-13 (meme champ de strategie) | - | ☐ |
+| P4-15 | `senescence` : mortalite croissante avec l'age | **attente** : depend d'un champ `age` sur l'individu | - | ☐ |
+| P4-16 | `games` : matrices de gains (equipe, agression), strategies hereditaires | **attente** : depend de P4-13 | - | ☐ |
+| P4-17 | `brain` : reseau minimal (entrees, sorties = actions), puis cerveaux hereditaires | **attente** : depend de P4-11 (il faut un monde et des actions) | - | ☐ |
+| P4-18 | `seasons` : ressources variables, cadavres, digestion (matiere morte) | **attente** : depend de P4-11 | - | ☐ |
 
 ## P7 - Rendu visuel
 
@@ -106,11 +114,12 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| R-01 | Lire les 38 videos et en tirer rythme de demonstration et visualisations | **information manquante** : extraction YouTube indisponible (registre) | `docs/technical/inspiration-videos.md` | ☐ |
+| R-01 | Traiter le corpus de 37 videos (transcriptions, fiches, index) | | `scripts/nf-youtube-corpus.mjs`, `docs/reference/youtube-corpus.md` (28 transcriptions) | ✅ |
 | R-02 | Resoudre les entrees ouvertes du registre de recherche | **attente** : depend de R-01 et du quota du fournisseur | `docs/technical/research-ledger.json` | ☐ |
 | R-03 | Completer les ISBN des ouvrages cites | **information manquante** : quota de recherche epuise dans cette passe | `evolution-modeles.md` section 13 | ☐ |
 | R-04 | Verifier le taux de substitution neutre sur une longue execution | **assumee** : verification de la theorie neutre, sans effet sur le produit | - | ☐ |
 | R-05 | Revue de litterature sur les mecanismes de speciation | **attente** : depend de la decision P4-06 | - | ☐ |
+| R-06 | Deux videos du corpus sans piste ni description (`oiRWFP8rvIU`, `vYqLXlkG2i0`) | **bloquee** : `yt-dlp` ne rend ni sous-titres ni description (video retiree, privee ou bloquee par region) ; a reprendre depuis un poste ou une session permettant de verifier | `docs/reference/youtube-corpus.md` | ☐ |
 
 ## V - Validation scientifique
 

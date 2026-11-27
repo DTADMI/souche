@@ -1,105 +1,84 @@
-# Corpus d'inspiration : 38 videos
+# Corpus d'inspiration : ce qu'il dit, et ce qu'on en fait
 
 > **Owner** : Nebula Forge Digital Studio
-> **Derniere mise a jour** : 2026-11-26
-> **Statut** : **contenu non consulte**. Ce fichier existe pour ne pas perdre la source.
+> **Derniere mise a jour** : 2026-11-27
+> **Statut** : corpus **traite** (28 transcriptions lues, 7 descriptions, 2 indisponibles).
 
-## Pourquoi ce fichier plutot qu'un resume
+## 1. Methode, et la correction d'une erreur de methode
 
-L'extraction YouTube est indisponible dans cet environnement (aucune session Google, aucune
-cle d'API) : les deux essais ont echoue avant de rendre un seul mot de transcription. Un
-resume invente serait pire qu'une absence de resume : il ferait croire que la source a ete
-lue, et il orienterait la conception sur du vent.
+Deux essais d'extraction par le fournisseur de recherche ont echoue, et j'ai ecrit
+« extraction impossible » alors que `yt-dlp` et `whisper-cli` etaient installes sur ce poste.
+C'etait faux, et la correction est un outil, pas une intention :
 
-Conformement a NF-SRC-001, la recherche est inscrite au registre
-`docs/technical/research-ledger.json` avec sa raison, sa cible et sa date, et se reprend.
-
-## Ce qu'on attend de ce corpus
-
-Deux choses seulement, et toutes deux de **forme**, pas de fond :
-
-1. **rythme de demonstration** : dans quel ordre montrer les mecanismes pour que le public
-   comprenne sans lire ;
-2. **choix de visualisation** : courbes, distributions, cartes de demes, ce qui rend un
-   mecanisme visible en une seconde.
-
-Le fond scientifique vient de `evolution-modeles.md`, avec ses references, pas des videos.
-
-## Fiche lue sans visionnage (39)
-
-L'extraction de la transcription echoue encore, mais la page du 2026-11-26 porte sa fiche
-publique. Ce qui suit est donc **lu**, pas devine, et reste distinct de « contenu consulte » :
-
-| Champ | Grandeur |
+| Outil | Role |
 | --- | --- |
-| Lien | https://www.youtube.com/watch?v=6ESq3T_rM8Y |
-| Titre | I Simulated the Deadliest Virus to See How It Spreads |
-| Duree | 675 s (11 min 15) |
-| Chaine | UCryIo7j2uCwLBMoZH9ENiJA |
-| Description | « A simulation: I built a town of 500 blobs and released a virus as deadly as Ebola, then changed one thing about the town at a time to see what stops it. » |
-| Mot-cle declare | simulation |
-| Statut | fiche lue, **video non visionnee** (transcription indisponible) |
+| `scripts/nf-youtube-transcript.mjs` | sous-titres via `yt-dlp` ; repli audio + `whisper-cli` (local) ; autotest de 8 cas |
+| `scripts/nf-youtube-corpus.mjs` | traite une liste : metadonnees, transcription, fiche compacte, index ; **resumable** (`--index-only`) |
 
-Ce qui en est retenu pour la conception, sans extrapoler :
+Resultat sur les 37 liens : **28 transcriptions**, 7 descriptions publiques (aucune piste de
+sous-titres), 2 indisponibles (`oiRWFP8rvIU`, `vYqLXlkG2i0`), suivies au RAF. L'index genere
+est `docs/reference/youtube-corpus.md` ; les transcriptions completes restent hors depot.
 
-1. **Une ville de 500 blobs** : le sujet est montre par des formes rondes, pas par des
-   courbes seules. C'est exactement la direction « cute » de `architecture.md` section 9,
-   et cela valide le choix d'un rendu par agents plutot que par histogrammes.
-2. **Une variable a la fois** : la demonstration change un seul parametre entre deux
-   executions. C'est la regle d'attribution du produit (un resultat, un mecanisme nomme).
-3. **Une echelle de temps differente** de l'evolution : une epidemie se joue en jours, pas
-   en generations. D'ou le module `epidemic.ts` separe, avec sa propre configuration.
+## 2. Ce qu'est ce corpus
 
-Ce que la fiche **ne** permet pas de dire : le rythme de la video, les visualisations
-utilisees, les chiffres cites. Ils restent a relever par la tache `R-01`.
+Deux familles, tres differentes, et c'est utile de les distinguer :
 
-## Les 38 liens
-
-| # | Lien | Statut |
+| Famille | Exemples | Ce qu'elle apporte |
 | --- | --- | --- |
-| 1 | https://www.youtube.com/watch?v=w25D_Lzu9Fg | non consulte |
-| 2 | https://www.youtube.com/watch?v=0ZGbIKd0XrM | non consulte |
-| 3 | https://www.youtube.com/watch?v=goePYJ74Ydg | non consulte |
-| 4 | https://www.youtube.com/watch?v=1_JbJTeLZJs | non consulte |
-| 5 | https://www.youtube.com/watch?v=PNtKXWNKGN8 | non consulte |
-| 6 | https://www.youtube.com/watch?v=XTcP4oo4JI4 | non consulte |
-| 7 | https://www.youtube.com/watch?v=iLX_r_WPrIw | non consulte |
-| 8 | https://www.youtube.com/watch?v=uRTtlpD_U54 | non consulte |
-| 9 | https://www.youtube.com/watch?v=7OLpKqTriio | non consulte |
-| 10 | https://www.youtube.com/watch?v=UhSStR-FpQc | non consulte |
-| 11 | https://www.youtube.com/watch?v=TZfh8hpJIxo | non consulte |
-| 12 | https://www.youtube.com/watch?v=tCoEYFbDVoI | non consulte |
-| 13 | https://www.youtube.com/watch?v=YNMkADpvO4w | non consulte |
-| 14 | https://www.youtube.com/watch?v=yhO6jfHPFQU | non consulte |
-| 15 | https://www.youtube.com/watch?v=6YzrVUVO9M0 | non consulte |
-| 16 | https://www.youtube.com/watch?v=2mTVtToioLg | non consulte |
-| 17 | https://www.youtube.com/watch?v=GkiITbgu0V0 | non consulte |
-| 18 | https://www.youtube.com/watch?v=0y8wL2wSRvw | non consulte |
-| 19 | https://www.youtube.com/watch?v=KD3Eew4SKDQ | non consulte |
-| 20 | https://www.youtube.com/watch?v=KQN7EToy9X0 | non consulte |
-| 21 | https://www.youtube.com/watch?v=GDgZFPaIMlc | non consulte |
-| 22 | https://www.youtube.com/watch?v=apM8RIjVz94 | non consulte |
-| 23 | https://www.youtube.com/watch?v=qJH4e16i9hE | non consulte |
-| 24 | https://www.youtube.com/watch?v=Zb4YmB-AgoU | non consulte |
-| 25 | https://www.youtube.com/watch?v=2k7FHz5CTLI | non consulte |
-| 26 | https://www.youtube.com/watch?v=r3AexjOgIl8 | non consulte |
-| 27 | https://www.youtube.com/watch?v=PmZG5-BND9s | non consulte |
-| 28 | https://www.youtube.com/watch?v=klK4_2kjJIs | non consulte |
-| 29 | https://www.youtube.com/watch?v=oiRWFP8rvIU | non consulte |
-| 30 | https://www.youtube.com/watch?v=sEPh6bAQVP0 | non consulte |
-| 31 | https://www.youtube.com/watch?v=UXrNz0texnE | non consulte |
-| 32 | https://www.youtube.com/watch?v=arSV9I2-qtU | non consulte |
-| 33 | https://www.youtube.com/watch?v=-RQI952a3Ss | non consulte |
-| 34 | https://www.youtube.com/watch?v=kNWb7e8FZDo | non consulte |
-| 35 | https://www.youtube.com/watch?v=reD0BDqTYpk | non consulte |
-| 36 | https://www.youtube.com/watch?v=vYqLXlkG2i0 | non consulte |
-| 37 | https://www.youtube.com/watch?v=BAh_PmOQcV4 | non consulte |
-| 38 | https://www.youtube.com/watch?v=w25D_Lzu9Fg | doublon du 1, conserve pour ne pas renumeroter |
+| **Primer** (simulations minimales, un mecanisme a la fois) | *Simulating Natural Selection*, *Simulating Green Beard Altruism*, *How To Catch A Cheater With Math*, *Simulating the Evolution of Rock, Paper, Scissors*, *Simulating the Evolution of Aggression*, *Simulating the Evolution of Teamwork*, *Simulating the Evolution of Aging*, *Simulating Competition and Logistic Growth*, *Simulating a single brain cell* | la pedagogie : un parametre change, une consequence montree, aucune conclusion morale |
+| **The Bibites** (vie numerique emergente) | *The Bibites: Digital Life*, *brain tutorial*, *Is Digestion necessary for the Evolution of Predation?*, *Corpses and Seasons*, *20 Hours Of Microscopic Evolution* | l'ambition : cerveaux, ecosystemes, predateurs, saisons, cadavres ; ce qu'un moteur doit porter pour que l'emergence soit possible |
+| Hors sujet biologique | *Simulating Supply and Demand*, *alternate voting systems*, *Overexplaining the binomial distribution* | la forme (distribution, systemes de vote) ; le fond n'est pas notre sujet |
 
-## Comment reprendre (tache R-01)
+## 3. Ce que la video la mieux documentee dit exactement
 
-1. Depuis un poste avec acces YouTube (session ouverte dans un navigateur Chromium, ou
-   `GEMINI_API_KEY`), lancer l'extraction sur les liens ci-dessus.
-2. Pour chaque video : sujet en une ligne, mecanisme montre, choix de visualisation.
-3. Ecrire le resultat ici **avant** de toucher a l'interface, et resoudre l'entree du
-   registre de recherche avec la source ouverte.
+*Simulating Natural Selection* (Primer) pose un modele complet, et c'est celui qui manque
+encore au moteur :
+
+- les creatures vivent sur un plan ; **la nourriture apparait chaque matin** ;
+- une creature qui ne trouve rien avant d'epuiser son **energie** meurt ;
+- une piece de nourriture et un retour au nid : elle survit ; **deux pieces : elle survit et
+  se reproduit** ;
+- la population monte jusqu'a environ **95 creatures**, puis la competition pour la
+  nourriture commence : la **capacite de charge** emerge, elle n'est pas fixee ;
+- trois traits varient : **vitesse, taille, perception**, chacun avec un **cout** (aller vite
+  coute de l'energie et reduit le terrain couvert) ;
+- le suivi se fait sur un **nuage de points en trois dimensions** (une creature = un point
+  dans l'espace vitesse/taille/perception) ;
+- passer de 100 a 10 pieces de nourriture ne reduit pas seulement le nombre de creatures :
+  **cela change quelles creatures existent** ;
+- deux phrases a garder telles quelles : « *the population evolved* », pas l'individu ; et
+  « *natural selection doesn't care what I or anyone else thinks is best* ».
+
+Ce sont des resultats **de la simulation de l'auteur**, pas des lois : le document les cite
+comme choix de conception, jamais comme mesures du vivant.
+
+## 4. Traduction en concepts du moteur
+
+| Theme du corpus | Concept a implementer | Etat | Tache |
+| --- | --- | --- | --- |
+| Nourriture, energie, survie, reproduction a deux pieces | `foraging` : budget d'energie et capacite de charge emergente | a faire | `P4-11` |
+| Traits avec couts, nuage de points 3D | `scatter` : graphique d'espace des traits | a faire | `P4-12` |
+| Pierre-papier-ciseaux | `rps` : avantage dependant de la frequence | a faire | `P4-13` |
+| Altruisme a barbe verte | `greenbeard` : appariement sur un marqueur visible | a faire | `P4-14` |
+| Vieillissement | `senescence` : mortalite qui augmente avec l'age | a faire | `P4-15` |
+| Equipe et agression (jeu a deux) | `games` : matrices de gains, strategies hereditaires | a faire | `P4-16` |
+| Cerveau d'une cellule, puis cerveaux | `brain` : reseau minimal, sorties = actions | a faire | `P4-17` |
+| Ecosysteme, predateurs, proies | `ecology` : Lotka-Volterra agent par agent | a faire | `P4-03` |
+| Saisons, cadavres, digestion | `seasons` : ressources qui varient, matiere morte | a faire | `P4-18` |
+| Selection, derive, mutation, migration | deja implemente | fait | - |
+| Contagion SIR | deja implemente | fait | `P4-08` |
+
+Deux consequences de methode, deja tenues par le code :
+
+1. **Un mecanisme a la fois** : c'est la regle d'attribution du produit, et c'est la forme de
+   tout le corpus. Les concepts sont des operateurs composables (`src/engine/concepts.ts`).
+2. **Aucune conclusion morale** : le corpus montre des populations qui changent, jamais des
+   creatures « meilleures ». Le produit suit : pas de score, pas de classement.
+
+## 5. Ce que ce corpus ne donne pas
+
+- **Aucune donnee empirique** : ce sont des simulations commentees, pas des articles. Les
+  references savantes du produit sont dans `evolution-modeles.md`.
+- **Aucune mesure de performance** : les videos ne disent pas combien d'agents elles
+  simulent. Nos plafonds viennent de nos mesures (`limits.ts`).
+- **Rien sur les deux videos indisponibles** : elles restent listees, sans contenu suppose.
