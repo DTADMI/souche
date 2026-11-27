@@ -13,7 +13,7 @@
 | P0-01 | Nom du projet et du depot | | `docs/technical/naming.md` (Vivarium ecarte : collision DeepMind) | ✅ |
 | P0-02 | Recherche : mecanismes et equations | | `docs/technical/evolution-modeles.md` | ✅ |
 | P0-03 | Architecture, qualites, limites | | `docs/technical/architecture.md` | ✅ |
-| P0-04 | Corpus des 38 videos | **information manquante** : extraction YouTube indisponible | `docs/technical/inspiration-videos.md` + registre de recherche | ☐ |
+| P0-04 | Corpus des videos : methodes d'extraction, traitement, synthese | | `inspiration-videos.md`, `reference/youtube-corpus.md`, `scripts/nf-youtube-*.mjs` | ✅ |
 | P0-05 | Depot Forgejo `nebula-forge/souche` | **humaine** : creation d'un depot via l'interface Forgejo, aucun jeton d'API sur ce poste (`git remote` prepare) | - | ☐ |
 
 ## P1 - Moteur v0.1
@@ -64,7 +64,7 @@
 | --- | --- | --- | --- | --- |
 | P4-01 | Liaison genetique (carte de recombinaison, plusieurs locus par chromosome) | **attente** : la recombinaison libre fausse la diversite, mais le module demande une refonte du genotype | - | ☐ |
 | P4-02 | Dominance et epistasis | **decision** : utiles a la justesse, defavorables a l'attribution des effets | - | ☐ |
-| P4-03 | Ecologie : croissance logistique, Lotka-Volterra | **assumee** : la taille de population reste fixe tant que la selection doit rester attribuable | - | ☐ |
+| P4-03 | Ecologie : croissance logistique, Lotka-Volterra, predateurs et proies | **attente** : se construit maintenant sur `P4-11` (population variable et energie), et gagne a etre fait avec `P4-18` | - | ☐ |
 | P4-04 | Structure familiale (pedigree), puis regle de Hamilton | **attente** : depend de P4-03 pour la taille variable | - | ☐ |
 | P4-05 | Espace explicite : grille, distance, barriere | **attente** : depend de P4-01 (genotype multi-locus) | - | ☐ |
 | P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | **decision** : le mecanisme doit etre choisi avant d'etre code, sinon on code une intuition | - | ☐ |
@@ -78,7 +78,7 @@
 | P4-14 | `greenbeard` : appariement sur un marqueur visible, altruisme entre porteurs | **attente** : depend de P4-13 (meme champ de strategie) | - | ☐ |
 | P4-15 | `senescence` : mortalite croissante avec l'age | **attente** : depend d'un champ `age` sur l'individu | - | ☐ |
 | P4-16 | `games` : matrices de gains (equipe, agression), strategies hereditaires | **attente** : depend de P4-13 | - | ☐ |
-| P4-17 | `brain` : reseau minimal (entrees, sorties = actions), puis cerveaux hereditaires | **attente** : depend de P4-11 (il faut un monde et des actions) | - | ☐ |
+| P4-17 | `brain` : reseau minimal (entrees, sorties = actions), puis cerveaux hereditaires | **attente** : `P4-11` est fait ; il manque un rendu (P2-01) et un budget de calcul par agent | - | ☐ |
 | P4-18 | `seasons` : ressources variables, cadavres, digestion (matiere morte) | **attente** : depend de P4-11 | - | ☐ |
 
 ## P7 - Rendu visuel
@@ -115,7 +115,7 @@
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
 | R-01 | Traiter le corpus de 37 videos (transcriptions, fiches, index) | | `scripts/nf-youtube-corpus.mjs`, `docs/reference/youtube-corpus.md` (28 transcriptions) | ✅ |
-| R-02 | Resoudre les entrees ouvertes du registre de recherche | **attente** : depend de R-01 et du quota du fournisseur | `docs/technical/research-ledger.json` | ☐ |
+| R-02 | Resoudre l'entree du registre sur le corpus de videos | | `docs/technical/research-ledger.json` (resolue le 2026-11-27) | ✅ |
 | R-03 | Completer les ISBN des ouvrages cites | **information manquante** : quota de recherche epuise dans cette passe | `evolution-modeles.md` section 13 | ☐ |
 | R-04 | Verifier le taux de substitution neutre sur une longue execution | **assumee** : verification de la theorie neutre, sans effet sur le produit | - | ☐ |
 | R-05 | Revue de litterature sur les mecanismes de speciation | **attente** : depend de la decision P4-06 | - | ☐ |
