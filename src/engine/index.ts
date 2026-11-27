@@ -35,6 +35,19 @@ export {
 } from "./charts";
 export { PRESETS, presetById, type Preset } from "./presets";
 export {
+  GAME_PRESETS,
+  createGame,
+  gameCharts,
+  runGame,
+  stepGame,
+  validateGameConfig,
+  type GameConfig,
+  type GameDay,
+  type GameState,
+  type Player,
+  type StrategySpec,
+} from "./game";
+export {
   createForage,
   forageCharts,
   runForage,

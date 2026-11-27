@@ -78,6 +78,11 @@ const AXIS_KEYS: Record<string, string> = {
   "valeur du trait": "traitValue",
   "sous-population": "deme",
   creatures: "creatures",
+  frequence: "frequency",
+  gain: "payoff",
+  age: "age",
+  strategie: "strategy",
+  marqueur: "tag",
 };
 
 function axisKeyOf(label: string): string {

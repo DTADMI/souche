@@ -76,12 +76,12 @@
 | P4-10 | Pathogene qui evolue (virulence, echappement) | **decision** : mecanisme a choisir avant de coder | - | ☐ |
 | P4-11 | `foraging` : nourriture, energie, survie, reproduction a deux pieces, capacite de charge emergente | | `src/engine/forage.ts`, `tests/forage.test.ts` (10 tests) | ✅ |
 | P4-12 | `scatter` : nuage de points dans l'espace des traits | | `charts.ts` (`scatterChart`, `scatterOf`), `tests/concepts-charts.test.ts` | ✅ |
-| P4-13 | `rps` : avantage dependant de la frequence (pierre-papier-ciseaux) | **attente** : depend d'un champ `strategie` sur l'individu | - | ☐ |
-| P4-14 | `greenbeard` : appariement sur un marqueur visible, altruisme entre porteurs | **attente** : depend de P4-13 (meme champ de strategie) | - | ☐ |
-| P4-15 | `senescence` : mortalite croissante avec l'age | **attente** : depend d'un champ `age` sur l'individu | - | ☐ |
-| P4-16 | `games` : matrices de gains (equipe, agression), strategies hereditaires | **attente** : depend de P4-13 | - | ☐ |
+| P4-13 | `rps` : avantage dependant de la frequence (pierre-papier-ciseaux) | | `game.ts` + `GAME_PRESETS.rps` ; fenetre de selection mesuree a +-0,3 | ✅ |
+| P4-14 | `greenbeard` : appariement sur un marqueur visible, altruisme entre porteurs | | `game.ts` (marqueur + cout/benefice), test du mecanisme a deux individus | ✅ |
+| P4-15 | `senescence` : mortalite croissante avec l'age | | `game.ts` (survie = 1 - age/maxAge), scenario et histogramme d'age | ✅ |
+| P4-16 | `games` : matrices de gains, strategies hereditaires | | `game.ts` (matrice arbitraire 2..9 strategies), scenario « strategie dominante » | ✅ |
 | P4-17 | `brain` : reseau minimal (entrees, sorties = actions), puis cerveaux hereditaires | **attente** : `P4-11` est fait ; il manque un rendu (P2-01) et un budget de calcul par agent | - | ☐ |
-| P4-18 | `seasons` : ressources variables, cadavres, digestion (matiere morte) | **attente** : depend de P4-11 | - | ☐ |
+| P4-18 | `seasons` : ressources variables, cadavres, digestion (matiere morte) | **attente** : `P4-11` fournit nourriture et energie ; il manque la variation saisonniere et le transfert de matiere morte, a faire avec `P4-03` | `forage.ts` | ☐ |
 
 ## P7 - Rendu visuel
 

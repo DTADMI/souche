@@ -4,6 +4,7 @@ import { PRESETS } from "../src/engine/index";
 import { chartsForRun, run } from "../src/engine/index";
 import { forageCharts, runForage } from "../src/engine/index";
 import { createEpidemic, epidemicCharts } from "../src/engine/index";
+import { GAME_PRESETS, gameCharts, runGame } from "../src/engine/index";
 import { localizeCharts } from "../src/app/charts/localize";
 import { dictionaries } from "../src/app/i18n";
 
@@ -27,6 +28,8 @@ const specs = [
     seed: 1, initialPopulation: 20, foodPerDay: 30, foodEnergy: 6, moveCost: 0.05,
     halfSaturation: 5, mutationSigma: 0.05, initialEnergy: 12, initialTraitMean: 1.5, days: 30,
   })),
+  ...gameCharts(runGame({ ...GAME_PRESETS[0]!.config, generations: 5 })),
+  ...gameCharts(runGame({ ...GAME_PRESETS.find((preset) => preset.id === "senescence")!.config, generations: 5 })),
   ...epidemicCharts(createEpidemic({
     seed: 1, population: 100, initialInfected: 2, contactsPerDay: 5,
     transmission: 0.1, infectiousDays: 5, days: 30,

@@ -23,6 +23,7 @@ const VIEWS = [
   { name: "courbes", label: "Courbes" },
   { name: "donnees", label: "Donnees" },
   { name: "contagion", label: "Contagion" },
+  { name: "strategies", label: "Strategies" },
 ];
 
 for (const view of VIEWS) {
@@ -62,7 +63,7 @@ test("audit axe du panneau de reglages", async ({ page }) => {
 test("aucun debordement horizontal, ni a 320 px ni sur grand ecran", async ({ page }) => {
   await page.goto("/");
   await ready(page);
-  for (const label of ["Courbes", "Donnees", "Contagion"]) {
+  for (const label of ["Courbes", "Donnees", "Contagion", "Strategies"]) {
     await page.getByRole("button", { name: label }).click();
     await expect(page.getByRole("button", { name: label })).toHaveAttribute("aria-pressed", "true");
     await page.waitForTimeout(300);
@@ -74,6 +75,20 @@ test("aucun debordement horizontal, ni a 320 px ni sur grand ecran", async ({ pa
       overflow.inner
     );
   }
+});
+
+test("la vue Strategies montre un cycle qui ne se fixe pas", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("button", { name: "Strategies" }).click();
+  await expect(page.getByRole("button", { name: "Strategies" })).toHaveAttribute("aria-pressed", "true");
+  // Les panneaux masques restent dans le DOM : on vise le panneau, pas le premier
+  // figcaption de la page (qui appartient a la vue Courbes).
+  const panel = page.locator("#panel-strategies");
+  await expect(panel.locator("figcaption").first()).toContainText("Frequences des strategies");
+  // Trois series = trois strategies : le graphique doit porter les trois courbes.
+  const series = await panel.locator("figure").first().locator("ul li").allInnerTexts();
+  expect(series.map((label) => label.trim())).toEqual(["pierre", "feuille", "ciseaux"]);
 });
 
 test("le bouton Lecture fait vraiment avancer la simulation", async ({ page }) => {

@@ -4,13 +4,15 @@ import { PRESETS } from "../engine/index";
 import { LIMITS } from "../engine/limits";
 import { useEvolution } from "./hooks/useEvolution";
 import { EPIDEMIC_PRESET, useEpidemic } from "./hooks/useEpidemic";
+import { useGame } from "./hooks/useGame";
 import { useI18n } from "./i18n";
 import { ContagionView } from "./views/ContagionView";
 import { CurvesView } from "./views/CurvesView";
 import { DataView } from "./views/DataView";
+import { StrategiesView } from "./views/StrategiesView";
 import { SettingsPanel } from "./views/SettingsPanel";
 
-type Tab = "curves" | "data" | "contagion";
+type Tab = "curves" | "data" | "contagion" | "strategies";
 
 /**
  * Coquille de l'application : trois vues, une barre de commandes qui reste visible, et
@@ -23,24 +25,28 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const evolution = useEvolution(PRESETS[0]!);
   const epidemic = useEpidemic(EPIDEMIC_PRESET);
+  const game = useGame();
 
-  const isContagion = tab === "contagion";
-  const running = isContagion ? epidemic.running : evolution.running;
+  const active = tab === "contagion" ? "contagion" : tab === "strategies" ? "strategies" : "evolution";
+  const running = active === "contagion" ? epidemic.running : active === "strategies" ? game.running : evolution.running;
 
   const toggle = useCallback(() => {
-    if (isContagion) epidemic.toggle();
+    if (active === "contagion") epidemic.toggle();
+    else if (active === "strategies") game.toggle();
     else evolution.toggle();
-  }, [epidemic, evolution, isContagion]);
+  }, [active, epidemic, evolution, game]);
 
   const step = useCallback(() => {
-    if (isContagion) epidemic.step();
+    if (active === "contagion") epidemic.step();
+    else if (active === "strategies") game.step();
     else evolution.step();
-  }, [epidemic, evolution, isContagion]);
+  }, [active, epidemic, evolution, game]);
 
   const reset = useCallback(() => {
-    if (isContagion) epidemic.reset();
+    if (active === "contagion") epidemic.reset();
+    else if (active === "strategies") game.reset();
     else evolution.reset();
-  }, [epidemic, evolution, isContagion]);
+  }, [active, epidemic, evolution, game]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -59,6 +65,7 @@ export function App() {
       } else if (event.key === "1") setTab("curves");
       else if (event.key === "2") setTab("data");
       else if (event.key === "3") setTab("contagion");
+      else if (event.key === "4") setTab("strategies");
       else if (event.key === "Escape") setHelpOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -69,6 +76,8 @@ export function App() {
   const population = evolution.state.individuals.length;
   const day = epidemic.daily?.day ?? 0;
   const infected = epidemic.daily?.infected ?? 0;
+  const gameGeneration = game.state.generation;
+  const gameAlive = game.state.players.length;
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-4 px-3 py-4 sm:px-5 sm:py-6">
@@ -88,6 +97,7 @@ export function App() {
             { id: "curves" as Tab, label: t("tab.curves"), key: "1" },
             { id: "data" as Tab, label: t("tab.data"), key: "2" },
             { id: "contagion" as Tab, label: t("tab.contagion"), key: "3" },
+            { id: "strategies" as Tab, label: t("tab.strategies"), key: "4" },
           ] as const
         ).map((entry) => (
           <button
@@ -161,9 +171,11 @@ export function App() {
           {t("control.reset")}
         </button>
         <p className="text-xs" style={{ color: "var(--souche-muted)" }} aria-live="polite" role="status">
-          {isContagion
+          {tab === "contagion"
             ? `${t("status.day", { day })} · ${t("status.infected", { count: infected })}`
-            : `${t("status.generation", { generation })} · ${t("status.population", { count: population })}`}
+            : tab === "strategies"
+              ? `${t("status.generation", { generation: gameGeneration })} · ${t("status.alive", { count: gameAlive })}`
+              : `${t("status.generation", { generation })} · ${t("status.population", { count: population })}`}
         </p>
         <span className="ml-auto hidden text-xs sm:inline" style={{ color: "var(--souche-muted)" }}>
           {t("control.shortcuts")}
@@ -186,10 +198,17 @@ export function App() {
           <CurvesView controls={evolution} onShowData={() => setTab("data")} />
         </section>
         <section id="panel-data" aria-labelledby="tab-data" hidden={tab !== "data"}>
-          <DataView charts={isContagion ? epidemic.charts : evolution.charts} />
+          <DataView
+            charts={
+              tab === "contagion" ? epidemic.charts : tab === "strategies" ? game.charts : evolution.charts
+            }
+          />
         </section>
         <section id="panel-contagion" aria-labelledby="tab-contagion" hidden={tab !== "contagion"}>
           <ContagionView epidemic={epidemic} />
+        </section>
+        <section id="panel-strategies" aria-labelledby="tab-strategies" hidden={tab !== "strategies"}>
+          <StrategiesView game={game} />
         </section>
       </main>
 

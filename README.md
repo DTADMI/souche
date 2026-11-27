@@ -44,6 +44,9 @@ Fst, fixations), extinction locale, **concepts composables** (chaque mecanisme p
 lance seul ou combine aux autres, dans l'ordre choisi) et **graphiques** derives d'une
 execution (phenotype, variance, heterozygosite, Fst, frequences alleliques, distribution).
 
+Quatrieme module, independant : **jeux et strategies** (`src/engine/game.ts`) : matrice de
+gains, avantage dependant de la frequence, marqueur visible, senescence.
+
 Troisieme module, independant : **nourriture** (`src/engine/forage.ts`), avec energie,
 couts de traits, capacite de charge emergente et nuage de l'espace des traits.
 

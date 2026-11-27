@@ -42,6 +42,7 @@ souche/
     charts.ts            descriptions de graphiques, sans dessin
     epidemic.ts          deuxieme module : contagion SIR, agent par agent
     forage.ts            troisieme module : nourriture, energie, capacite de charge
+    game.ts              quatrieme module : jeux, strategies, senescence, greenbeard
     index.ts             API publique
   src/cli/run.ts         demonstration sans interface (preuve que le moteur tourne)
   src/app/               interface web (phase 2, non commencee)
@@ -281,6 +282,29 @@ Trois raisons, dans cet ordre :
 Ce que la decision engage : le calcul reste dans l'onglet du navigateur (donc **aucun
 serveur**, donc aucune donnee envoyee), et le budget de 16 ms par image devient la
 contrainte de reference.
+
+### 8.5 Quatrieme module : jeux et strategies
+
+`src/engine/game.ts` porte quatre concepts du corpus (`rps`, `greenbeard`, `senescence`,
+`games`) dans **un seul module**, parce que ce ne sont pas quatre simulations : c'est une
+simulation et quatre réglages (matrice de gains, marqueur facultatif, durée de vie
+facultative). Quatre modules auraient produit quatre copies du même tirage au sort.
+
+```
+1. chaque individu joue `rounds` parties contre des partenaires tires au sort
+2. valeur reproductrice = 1 + max(0, gain), ponderee par la survie a l'age
+3. generation suivante tiree avec remise ; strategie et marqueur herites, avec mutation
+```
+
+**Ce que la mesure a appris sur pierre-papier-ciseaux** : le cycle n'est pas automatique.
+Sur cinq graines et 400 générations, à **±1** la sélection balaie et un type se fixe ; à
+**±0,02** la dérive fixe au hasard ; entre les deux (**±0,3**, le réglage retenu), le cycle
+tient. La force des gains est donc un paramètre à mesurer, pas un détail de mise en scène,
+et le scénario le dit dans son texte.
+
+Le troisième graphique **change selon ce que le scénario mesure** : âge quand il y a
+senescence, marqueurs quand il y a altruisme, gains par stratégie sinon. Un nuage de
+marqueurs sur un scénario sans marqueur serait un décor, pas une donnée.
 
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 

@@ -71,7 +71,9 @@ export function ChartCanvas({ spec, height = 220 }: { spec: ChartSpec; height?: 
       ctx.moveTo(box.x, yPos);
       ctx.lineTo(box.x + box.width, yPos);
       ctx.stroke();
-      ctx.fillText(number(tick, yDecimals), box.x - 6, yPos);
+      // Un zero negatif venu d'une marge de calcul s'affichait « -0,00 » : ce n'est pas
+      // une valeur, c'est un artefact d'arrondi, et il inquiete pour rien.
+      ctx.fillText(number(Math.abs(tick) < 1e-9 ? 0 : tick, yDecimals), box.x - 6, yPos);
     }
 
     ctx.textAlign = "center";
@@ -82,7 +84,7 @@ export function ChartCanvas({ spec, height = 220 }: { spec: ChartSpec; height?: 
     for (const tick of xTicks) {
       const [axisPoint] = projectPoints([{ x: tick, y: y.min }], x, y, box);
       if (!axisPoint) continue;
-      ctx.fillText(number(tick, xDecimals), axisPoint.x, box.y + box.height + 6);
+      ctx.fillText(number(Math.abs(tick) < 1e-9 ? 0 : tick, xDecimals), axisPoint.x, box.y + box.height + 6);
     }
 
     // Serie par serie : lignes, aires, barres ou points.
