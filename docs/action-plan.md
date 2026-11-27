@@ -97,10 +97,10 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P5-01 | Copie du noyau dans `nebula-forge-web/lib/souche/` | **attente** : la copie se fait quand le moteur est stable, sinon on resynchronise pour rien | - | ☐ |
-| P5-02 | Garde de derive source/copie | **attente** : depend de P5-01 | motif : `scripts/check-narration-core-sync.mjs` | ☐ |
-| P5-03 | Onglet `/souche` : un mecanisme par onglet, quatre presets | **attente** : depend de P5-01 | - | ☐ |
-| P5-04 | Budget de demonstration : 16 ms par image, 2000 individus au plus | **attente** : depend de P5-01 | `limits.ts` (NFW) | ☐ |
+| P5-01 | Copie du noyau dans `nebula-forge-web/lib/souche/` | | 20 fichiers copies, `lib/souche/MANIFEST.json` porte l'empreinte de la source | ✅ |
+| P5-02 | Garde de derive source/copie | | `nebula-forge-web/scripts/check-souche-drift.mjs` (autotest 5/5, hook pre-commit) ; deux derives attrapees, pas une | ✅ |
+| P5-03 | Onglet `/souche` : un mecanisme par onglet, quatre presets | | `app/souche`, `components/souche` ; trois mecanismes, 25 verifications navigateur | ✅ |
+| P5-04 | Budget de demonstration : 16 ms par image, 2000 individus au plus | | mesure 1,6 ms a 2000 individus (`scripts/measure-perf.mjs`) ; la demonstration reste sous 300 individus | ✅ |
 
 ## P6 - Qualite et exploitation
 
