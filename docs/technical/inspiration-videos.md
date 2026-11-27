@@ -25,6 +25,34 @@ Deux choses seulement, et toutes deux de **forme**, pas de fond :
 
 Le fond scientifique vient de `evolution-modeles.md`, avec ses references, pas des videos.
 
+## Fiche lue sans visionnage (39)
+
+L'extraction de la transcription echoue encore, mais la page du 2026-11-26 porte sa fiche
+publique. Ce qui suit est donc **lu**, pas devine, et reste distinct de « contenu consulte » :
+
+| Champ | Grandeur |
+| --- | --- |
+| Lien | https://www.youtube.com/watch?v=6ESq3T_rM8Y |
+| Titre | I Simulated the Deadliest Virus to See How It Spreads |
+| Duree | 675 s (11 min 15) |
+| Chaine | UCryIo7j2uCwLBMoZH9ENiJA |
+| Description | « A simulation: I built a town of 500 blobs and released a virus as deadly as Ebola, then changed one thing about the town at a time to see what stops it. » |
+| Mot-cle declare | simulation |
+| Statut | fiche lue, **video non visionnee** (transcription indisponible) |
+
+Ce qui en est retenu pour la conception, sans extrapoler :
+
+1. **Une ville de 500 blobs** : le sujet est montre par des formes rondes, pas par des
+   courbes seules. C'est exactement la direction « cute » de `architecture.md` section 9,
+   et cela valide le choix d'un rendu par agents plutot que par histogrammes.
+2. **Une variable a la fois** : la demonstration change un seul parametre entre deux
+   executions. C'est la regle d'attribution du produit (un resultat, un mecanisme nomme).
+3. **Une echelle de temps differente** de l'evolution : une epidemie se joue en jours, pas
+   en generations. D'ou le module `epidemic.ts` separe, avec sa propre configuration.
+
+Ce que la fiche **ne** permet pas de dire : le rythme de la video, les visualisations
+utilisees, les chiffres cites. Ils restent a relever par la tache `R-01`.
+
 ## Les 38 liens
 
 | # | Lien | Statut |

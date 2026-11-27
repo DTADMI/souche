@@ -38,6 +38,9 @@ souche/
     fitness-cache.ts     memoisation bornee de la fonction la plus chaude
     observer.ts          durees, evenements, empreinte deterministe
     presets.ts           scenarios qui isolent un mecanisme
+    concepts.ts          operateurs composables (selection, derive, mutation, migration)
+    charts.ts            descriptions de graphiques, sans dessin
+    epidemic.ts          second module : contagion SIR, agent par agent
     index.ts             API publique
   src/cli/run.ts         demonstration sans interface (preuve que le moteur tourne)
   src/app/               interface web (phase 2, non commencee)

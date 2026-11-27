@@ -44,6 +44,10 @@ Fst, fixations), extinction locale, **concepts composables** (chaque mecanisme p
 lance seul ou combine aux autres, dans l'ordre choisi) et **graphiques** derives d'une
 execution (phenotype, variance, heterozygosite, Fst, frequences alleliques, distribution).
 
+Deuxieme module, independant : **contagion** (SIR agent par agent, `src/engine/epidemic.ts`),
+avec `R0`, courbes des compartiments et nouveaux cas par jour. Il partage le meme format de
+graphiques, donc le meme rendu, sans melanger deux echelles de temps.
+
 Ne fait pas (declare, et planifie) : dominance, epistasis, liaison genetique, structure
 d'age, espace explicite, ecologie, structure familiale (donc pas encore de regle de
 Hamilton), speciation demontree. Les raisons sont dans

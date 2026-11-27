@@ -1,0 +1,186 @@
+import { CHART_COLORS, type ChartSpec, type ChartSeries } from "./charts";
+import { LIMITS } from "./limits";
+import { createRng, type Rng } from "./rng";
+
+/**
+ * Contagion : un second module, volontairement independant de la genetique.
+ *
+ * POURQUOI CE MODULE EXISTE
+ * Le produit doit pouvoir simuler des concepts biologiques varies, seuls ou combines.
+ * Une epidemie n'est pas de l'evolution (les pathogenes evoluent, leurs hotes non
+ * dans ce modele) : c'est un modele compartimental, et le mettre dans le meme moteur
+ * que la genetique aurait melange deux echelles de temps. Il vit donc a cote, avec sa
+ * propre configuration, et produit les MEMES descriptions de graphiques.
+ *
+ * MODELE AGENT PAR AGENT, PAS SEULEMENT COMPARTIMENTAL
+ * Les equations SIR supposent une population parfaitement melangee. Ici chaque
+ * individu est un agent : il rencontre `contactsPerDay` autres individus tires au
+ * hasard, et transmet avec une probabilite. A grande population, les courbes
+ * rejoignent les equations ; a petite population, la stochasticite se voit, ce qui
+ * est justement l'interet pedagogique.
+ *
+ *   dS/dt = -beta S I / N ;  dI/dt = beta S I / N - gamma I ;  dR/dt = gamma I
+ *   R0 = contacts * transmission * duree d'infection
+ */
+
+export const HEALTH_SUSCEPTIBLE = 0;
+export const HEALTH_INFECTED = 1;
+export const HEALTH_RECOVERED = 2;
+
+export interface EpidemicConfig {
+  seed: number;
+  population: number;
+  initialInfected: number;
+  /** Rencontres par jour et par individu. */
+  contactsPerDay: number;
+  /** Probabilite de transmission par rencontre entre un infecte et un sain. */
+  transmission: number;
+  /** Duree moyenne de l'infection, en jours. */
+  infectiousDays: number;
+  /** Duree de la simulation, en jours. */
+  days: number;
+}
+
+export interface EpidemicDay {
+  day: number;
+  susceptible: number;
+  infected: number;
+  recovered: number;
+  newInfections: number;
+}
+
+export interface EpidemicState {
+  config: EpidemicConfig;
+  rng: Rng;
+  day: number;
+  health: Uint8Array;
+  history: EpidemicDay[];
+}
+
+/** Nombre de reproduction de base : combien de personnes une personne infecte. */
+export function r0(config: EpidemicConfig): number {
+  return config.contactsPerDay * config.transmission * config.infectiousDays;
+}
+
+function countDay(state: EpidemicState, newInfections: number): EpidemicDay {
+  let susceptible = 0;
+  let infected = 0;
+  let recovered = 0;
+  for (const health of state.health) {
+    if (health === HEALTH_SUSCEPTIBLE) susceptible += 1;
+    else if (health === HEALTH_INFECTED) infected += 1;
+    else recovered += 1;
+  }
+  return { day: state.day, susceptible, infected, recovered, newInfections };
+}
+
+function validate(config: EpidemicConfig): void {
+  const problems: string[] = [];
+  if (!Number.isInteger(config.seed) || config.seed < 0) problems.push("seed : entier positif");
+  if (!Number.isInteger(config.population) || config.population < 10 || config.population > LIMITS["population.max"].value) {
+    problems.push(`population : entier de 10 a ${LIMITS["population.max"].value}`);
+  }
+  if (!Number.isInteger(config.initialInfected) || config.initialInfected < 0 || config.initialInfected > config.population) {
+    problems.push("initialInfected : entier entre 0 et la population");
+  }
+  if (!(config.contactsPerDay >= 0)) problems.push("contactsPerDay : positif ou nul");
+  if (!(config.transmission >= 0 && config.transmission <= 1)) problems.push("transmission : entre 0 et 1");
+  if (!(config.infectiousDays > 0)) problems.push("infectiousDays : strictement positif");
+  if (!Number.isInteger(config.days) || config.days < 1 || config.days > LIMITS["generations.max"].value) {
+    problems.push(`days : entier de 1 a ${LIMITS["generations.max"].value}`);
+  }
+  if (problems.length > 0) throw new Error(`Configuration d'epidemie refusee : ${problems.join(" ; ")}`);
+}
+
+export function createEpidemic(config: EpidemicConfig): EpidemicState {
+  validate(config);
+  const rng = createRng(config.seed);
+  const health = new Uint8Array(config.population);
+  // Les premiers infectes sont tires au hasard : les placer tous au meme endroit
+  // supposerait une spatialite que ce modele n'a pas.
+  let remaining = config.initialInfected;
+  while (remaining > 0) {
+    const index = rng.int(config.population);
+    if (health[index] === HEALTH_SUSCEPTIBLE) {
+      health[index] = HEALTH_INFECTED;
+      remaining -= 1;
+    }
+  }
+  const state: EpidemicState = { config, rng, day: 0, health, history: [] };
+  return { ...state, history: [countDay(state, 0)] };
+}
+
+export function stepEpidemic(state: EpidemicState): EpidemicState {
+  const { config, rng } = state;
+  const health = state.health.slice();
+  const recoveryProbability = Math.min(1, 1 / config.infectiousDays);
+  const infectedIndices: number[] = [];
+  for (let index = 0; index < health.length; index += 1) {
+    if (health[index] === HEALTH_INFECTED) infectedIndices.push(index);
+  }
+
+  let newInfections = 0;
+  for (const source of infectedIndices) {
+    for (let contact = 0; contact < config.contactsPerDay; contact += 1) {
+      const target = rng.int(config.population);
+      if (target === source) continue;
+      if (health[target] !== HEALTH_SUSCEPTIBLE) continue;
+      if (rng.next() < config.transmission) {
+        health[target] = HEALTH_INFECTED;
+        newInfections += 1;
+      }
+    }
+  }
+
+  // Gurison apres les transmissions du jour : un infecte gueri aujourd'hui n'a pas
+  // transmis aujourd'hui. L'ordre inverse surestimerait legerement l'epidemie.
+  for (const index of infectedIndices) {
+    if (rng.next() < recoveryProbability) health[index] = HEALTH_RECOVERED;
+  }
+
+  const nextState: EpidemicState = { ...state, day: state.day + 1, health };
+  return { ...nextState, history: [...state.history, countDay(nextState, newInfections)] };
+}
+
+export function runEpidemic(config: EpidemicConfig): EpidemicState {
+  let state = createEpidemic(config);
+  for (let day = 0; day < config.days; day += 1) {
+    // Fin de l'epidemie : plus aucun infecte, donc plus aucune transmission possible.
+    if ((state.history[state.history.length - 1]?.infected ?? 0) === 0) break;
+    state = stepEpidemic(state);
+  }
+  return state;
+}
+
+function seriesOf(label: string, color: string, history: EpidemicDay[], pick: (day: EpidemicDay) => number): ChartSeries {
+  return { label, color, points: history.map((day) => ({ x: day.day, y: pick(day) })) };
+}
+
+/** Meme format de sortie que les graphiques d'evolution : le rendu ne change pas. */
+export function epidemicCharts(state: EpidemicState): ChartSpec[] {
+  const history = state.history;
+  return [
+    {
+      id: "compartments",
+      kind: "area",
+      title: "Compartiments S-I-R",
+      xLabel: "jour",
+      yLabel: "individus",
+      series: [
+        seriesOf("sains", CHART_COLORS.expected, history, (day) => day.susceptible),
+        seriesOf("infectes", CHART_COLORS.variance, history, (day) => day.infected),
+        seriesOf("gueris", CHART_COLORS.observed, history, (day) => day.recovered),
+      ],
+      note: `R0 = ${r0(state.config).toFixed(2)} : au-dessous de 1, l'epidemie s'eteint d'elle-meme.`,
+    },
+    {
+      id: "new-infections",
+      kind: "bars",
+      title: "Nouveaux cas par jour",
+      xLabel: "jour",
+      yLabel: "nouveaux cas",
+      series: [seriesOf("nouveaux cas", CHART_COLORS.fst, history, (day) => day.newInfections)],
+      note: "Le pic des nouveaux cas precede le pic des infectes : ce sont deux courbes differentes.",
+    },
+  ];
+}

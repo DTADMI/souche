@@ -45,6 +45,7 @@
 | P2-08 | i18n FR/EN, aucune chaine en dur | **attente** : depend de P2-01 | - | ☐ |
 | P2-09 | Mobile d'abord, valide a 320 px, une seule zone de defilement | **attente** : depend de P2-01 | - | ☐ |
 | P2-10 | Accessibilite : clavier complet, `aria-live`, `prefers-reduced-motion` | **attente** : depend de P2-01 | `docs/technical/architecture.md` section 6 | ☐ |
+| P2-11 | Onglet « contagion » : SIR, R0, courbes et ville de blobs | **attente** : depend de P2-01 et P4-09 | `src/engine/epidemic.ts` | ☐ |
 
 ## P3 - Fonctionnalites et personnalisation
 
@@ -68,6 +69,9 @@
 | P4-05 | Espace explicite : grille, distance, barriere | **attente** : depend de P4-01 (genotype multi-locus) | - | ☐ |
 | P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | **decision** : le mecanisme doit etre choisi avant d'etre code, sinon on code une intuition | - | ☐ |
 | P4-07 | Optimum mobile (environnement qui change) | **attente** : depend de P2-02 (la courbe doit exister pour montrer le deplacement) | - | ☐ |
+| P4-08 | Contagion SIR agent par agent, avec R0 et graphiques | | `src/engine/epidemic.ts`, `tests/epidemic.test.ts` | ✅ |
+| P4-09 | Ville de blobs (agents places, contagion visible par contact) | **attente** : depend de P2-01 et du rendu P7-04 | - | ☐ |
+| P4-10 | Pathogene qui evolue (virulence, echappement) | **decision** : mecanisme a choisir avant de coder | - | ☐ |
 
 ## P7 - Rendu visuel
 

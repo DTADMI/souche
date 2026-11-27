@@ -32,6 +32,19 @@ export {
   type ChartSpec,
 } from "./charts";
 export { PRESETS, presetById, type Preset } from "./presets";
+export {
+  HEALTH_INFECTED,
+  HEALTH_RECOVERED,
+  HEALTH_SUSCEPTIBLE,
+  createEpidemic,
+  epidemicCharts,
+  r0,
+  runEpidemic,
+  stepEpidemic,
+  type EpidemicConfig,
+  type EpidemicDay,
+  type EpidemicState,
+} from "./epidemic";
 export { CONCEPTS, conceptById, runConcepts, type Concept, type ConceptContext, type ConceptRunOptions } from "./concepts";
 export type {
   GenerationStats,

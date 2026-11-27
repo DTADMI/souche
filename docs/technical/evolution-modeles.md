@@ -229,7 +229,7 @@ robustesse, pas de biologie.
 
 ---
 
-## 6. Ecologie et demographie (module)
+## 6. Ecologie, demographie et contagion (modules)
 
 Ces equations ne sont pas encore implementees : elles appartiennent au module `ecologie`,
 parce qu'elles changent la **taille** de la population, que le modele actuel fixe.
@@ -242,6 +242,30 @@ proie-predateur       : dN/dt = a N - b N P ;  dP/dt = c b N P - d P   (Lotka-Vo
 *Ce que le code en fait* : la taille est **fixe** par `individualsPerDeme`, ce qui isole
 selection et derive de la demographie. C'est une limite assumee : sans elle, aucun des
 tests de selection ne serait interpretable.
+
+### 6.1 Contagion (modele SIR, implemente)
+
+```
+dS/dt = - beta S I / N
+dI/dt =   beta S I / N - gamma I
+dR/dt =                  gamma I
+R0    =   beta / gamma  =  contacts x transmission x duree d'infection
+```
+
+`R0 < 1` : chaque cas en remplace moins d'un, l'epidemie s'eteint. `R0 > 1` : vague, pic,
+puis epuisement des susceptibles.
+
+*Ce que le code en fait* : `src/engine/epidemic.ts`, modele **agent par agent** (chaque
+infecte rencontre `contactsPerDay` individus tires au hasard, transmet avec une
+probabilite, guerit avec `1/infectiousDays`). A grande population les courbes rejoignent
+les equations ; a petite population la stochasticite se voit, ce qui est l'interet.
+Ordre du pas : transmissions **puis** guerisons, sinon on surestime legerement l'epidemie
+(un guerit du jour ne transmet plus). Les graphiques sortent au meme format que ceux
+d'evolution (`ChartSpec`).
+
+Ce que ce module ne fait pas : ni pathogene qui evolue, ni structure spatiale, ni
+super-propagation, ni vaccination. Ce sont des modules prevus, pas des approximations
+cachees.
 
 ---
 
@@ -286,6 +310,7 @@ pas encore automatisee.
 | Recombinaison libre | `genome.ts` (`recombine`) | determinisme des histoires |
 | Homogamie | `simulation.ts` | `disruption` (indirect) |
 | Extinction locale | `simulation.ts` (poids nul -> pas d'enfant) | `une population condamnee s'eteint` |
+| Contagion SIR agent par agent | `epidemic.ts` | `tests/epidemic.test.ts` |
 
 ---
 
