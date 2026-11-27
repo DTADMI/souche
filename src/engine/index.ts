@@ -35,6 +35,18 @@ export {
 } from "./charts";
 export { PRESETS, presetById, type Preset } from "./presets";
 export {
+  LV_PRESETS,
+  createLv,
+  equilibrium,
+  lvCharts,
+  runLv,
+  stepLv,
+  validateLvConfig,
+  type LvConfig,
+  type LvPoint,
+  type LvState,
+} from "./lv";
+export {
   GAME_PRESETS,
   createGame,
   gameCharts,
@@ -49,6 +61,7 @@ export {
 } from "./game";
 export {
   createForage,
+  foodAvailableOn,
   forageCharts,
   runForage,
   stepForage,

@@ -43,6 +43,7 @@ souche/
     epidemic.ts          deuxieme module : contagion SIR, agent par agent
     forage.ts            troisieme module : nourriture, energie, capacite de charge
     game.ts              quatrieme module : jeux, strategies, senescence, greenbeard
+    lv.ts                cinquieme module : proies et predateurs (Lotka-Volterra)
     index.ts             API publique
   src/cli/run.ts         demonstration sans interface (preuve que le moteur tourne)
   src/app/               interface web (phase 2, non commencee)
@@ -305,6 +306,25 @@ et le scénario le dit dans son texte.
 Le troisième graphique **change selon ce que le scénario mesure** : âge quand il y a
 senescence, marqueurs quand il y a altruisme, gains par stratégie sinon. Un nuage de
 marqueurs sur un scénario sans marqueur serait un décor, pas une donnée.
+
+### 8.6 Saisons, matiere morte, et le cinquieme module
+
+**Saisons et cadavres** sont des champs **facultatifs** de `ForageConfig` (`seasonAmplitude`,
+`seasonPeriod`, `carrionYield`, `carrionDelay`, `carrionDecay`) : absents, ils valent zéro et
+une configuration d'avant décrit exactement la même simulation. La ressource suit un
+**cosinus** (une saison est prévisible ; un tirage aléatoire interdirait de dire « la
+population suit la ressource avec un retard de N jours »), et un cadavre revient comme
+nourriture après un délai, amputé de sa décomposition. Mesuré : un cadavre tombé au jour 0
+avec un délai de 3 devient disponible au jour 4, et le test vérifie les deux côtés
+(rien avant, quelque chose après).
+
+**`lv.ts`** porte le modèle proie-prédateur (Lotka-Volterra avec plafond logistique). Ce qui a
+changé le scénario, c'est la mesure : à taux constants, l'amplitude dépend de la capacité de
+charge K. À `dt = 0,05`, K = 900 amortit (ratio 1,0), K = 2400 donne un cycle soutenu
+(2,4), K = 3000 monte à 3,9, K = 5000 à 26 avec des proies qui frôlent l'extinction. C'est
+le **paradoxe de l'enrichissement**. Le pas de temps compte aussi : à `dt = 0,1` les mêmes
+paramètres s'amortissent (diffusion numérique), à `dt = 0,02` le cycle est plus franc. Le
+scénario retient K = 3000 et `dt = 0,05`, et deux tests bornent les deux régimes.
 
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 

@@ -39,8 +39,22 @@ import { createRng, type Rng } from "./rng";
 export interface ForageConfig {
   seed: number;
   initialPopulation: number;
-  /** Pieces de nourriture deposees chaque jour. */
+  /** Pieces de nourriture deposees chaque jour (moyenne si les saisons sont actives). */
   foodPerDay: number;
+  /**
+   * Amplitude de la saison : absente ou 0 = aucune, 0,8 = de 20 % a 180 % de la moyenne.
+   * Ces cinq champs sont facultatifs et valent 0 par defaut : une configuration ecrite
+   * avant les saisons continue de decrire exactement la meme simulation.
+   */
+  seasonAmplitude?: number;
+  /** Duree d'un cycle saisonnier, en jours. */
+  seasonPeriod?: number;
+  /** Nourriture rendue par un cadavre, en unites. */
+  carrionYield?: number;
+  /** Jours avant qu'un cadavre devienne mangeable. */
+  carrionDelay?: number;
+  /** Part perdue par jour pendant l'attente. */
+  carrionDecay?: number;
   /** Energie apportee par une piece. */
   foodEnergy: number;
   /** Cout d'un deplacement a vitesse 1, taille 1. */
@@ -69,6 +83,8 @@ export interface ForageDay {
   population: number;
   births: number;
   deaths: number;
+  /** Nourriture disponible ce jour-la, saisons et cadavres compris. */
+  foodAvailable: number;
   foodLeft: number;
   meanSpeed: number;
   meanSize: number;
@@ -82,6 +98,8 @@ export interface ForageState {
   day: number;
   foragers: Forager[];
   nextId: number;
+  /** Cadavres en attente de decomposition : { jour de disponibilite, quantite }. */
+  carrion: Array<{ day: number; amount: number }>;
   history: ForageDay[];
 }
 
@@ -101,6 +119,24 @@ export function validateForageConfig(config: ForageConfig): string[] {
     `population initiale : entier de 2 a ${LIMITS["population.max"].value}`
   );
   check(config.foodPerDay >= 0, "nourriture par jour : positif ou nul");
+  const seasonAmplitude = config.seasonAmplitude ?? 0;
+  const carrionYield = config.carrionYield ?? 0;
+  const carrionDelay = config.carrionDelay ?? 0;
+  const carrionDecay = config.carrionDecay ?? 0;
+  check(
+    seasonAmplitude >= 0 && seasonAmplitude < 1,
+    "amplitude des saisons : de 0 a 0.99 (1 ferait des jours sans nourriture, ce qui n'est plus une saison)"
+  );
+  check(
+    config.seasonPeriod === undefined || (Number.isInteger(config.seasonPeriod) && config.seasonPeriod >= 2),
+    "periode saisonniere : entier d'au moins 2 jours"
+  );
+  check(carrionYield >= 0, "nourriture par cadavre : positive ou nulle");
+  check(
+    config.carrionDelay === undefined || (Number.isInteger(config.carrionDelay) && config.carrionDelay >= 0),
+    "delai de decomposition : entier positif ou nul"
+  );
+  check(carrionDecay >= 0 && carrionDecay < 1, "decomposition : part perdue de 0 a 0.99");
   check(config.foodEnergy > 0, "energie par nourriture : strictement positive");
   check(config.moveCost >= 0, "cout de deplacement : positif ou nul");
   check(config.halfSaturation > 0, "demi-saturation : strictement positive");
@@ -139,7 +175,15 @@ export function createForage(config: ForageConfig): ForageState {
   for (let index = 0; index < config.initialPopulation; index += 1) {
     foragers.push(spawn(config, rng, index + 1));
   }
-  const state: ForageState = { config, rng, day: 0, foragers, nextId: config.initialPopulation + 1, history: [] };
+  const state: ForageState = {
+    config,
+    rng,
+    day: 0,
+    foragers,
+    nextId: config.initialPopulation + 1,
+    carrion: [],
+    history: [],
+  };
   return { ...state, history: [summarize(state, 0, 0)] };
 }
 
@@ -152,6 +196,7 @@ function summarize(state: ForageState, births: number, deaths: number): ForageDa
     population: state.foragers.length,
     births,
     deaths,
+    foodAvailable: 0,
     foodLeft: 0,
     meanSpeed: average((forager) => forager.speed),
     meanSize: average((forager) => forager.size),
@@ -164,13 +209,39 @@ function summarize(state: ForageState, births: number, deaths: number): ForageDa
  * Un jour : la nourriture est posee, les creatures mangent, paient leur cout, puis
  * meurent, survivent ou se reproduisent.
  */
+/**
+ * Nourriture deposee un jour donne : la moyenne, modulee par la saison.
+ *
+ * POURQUOI UN COSINUS ET PAS UN TIRAGE
+ * Une saison est previsible : la ressource monte, culmine, descend, recommence. Un tirage
+ * aleatoire aurait produit les memes moyennes sans jamais permettre de dire « la population
+ * suit la ressource avec un retard de N jours », qui est precisement ce qu'on veut montrer.
+ */
+export function foodAvailableOn(config: ForageConfig, day: number): number {
+  const amplitude = config.seasonAmplitude ?? 0;
+  if (amplitude <= 0) return config.foodPerDay;
+  const period = config.seasonPeriod ?? 30;
+  const phase = (2 * Math.PI * day) / period;
+  return Math.max(0, config.foodPerDay * (1 + amplitude * Math.cos(phase)));
+}
+
 export function stepForage(state: ForageState): ForageState {
   const { config, rng } = state;
-  let food = config.foodPerDay;
+
+  // Cadavres arrives a echeance : la matiere morte redevient nourriture, avec la perte
+  // de decomposition appliquee pendant l'attente.
+  const released = state.carrion.filter((entry) => entry.day <= state.day);
+  const waiting = state.carrion.filter((entry) => entry.day > state.day);
+  const carrionFood = released.reduce((sum, entry) => sum + entry.amount, 0);
+
+  const deposited = foodAvailableOn(config, state.day);
+  let food = deposited + carrionFood;
+  const availableToday = food;
   let births = 0;
   let deaths = 0;
   const survivors: Forager[] = [];
   const born: Forager[] = [];
+  const nextCarrion: Array<{ day: number; amount: number }> = [...waiting];
   let nextId = state.nextId;
 
   // Ordre tire au sort par un melange de Fisher-Yates. Un `sort` avec un comparateur
@@ -199,6 +270,15 @@ export function stepForage(state: ForageState): ForageState {
     // Aucune nourriture ce jour-la : la creature meurt, meme si elle avait mange hier.
     if (eaten === 0 || energy <= 0) {
       deaths += 1;
+      // Le cadavre devient de la matiere morte : elle sera mangeable plus tard, ampute de
+      // ce que la decomposition en aura retire.
+      if ((config.carrionYield ?? 0) > 0) {
+        const kept =
+          (config.carrionYield ?? 0) *
+          Math.max(1, forager.size) *
+          (1 - (config.carrionDecay ?? 0)) ** (config.carrionDelay ?? 0);
+        if (kept > 0) nextCarrion.push({ day: state.day + 1 + (config.carrionDelay ?? 0), amount: kept });
+      }
       continue;
     }
 
@@ -215,9 +295,14 @@ export function stepForage(state: ForageState): ForageState {
     day: state.day + 1,
     foragers: [...survivors, ...born],
     nextId,
+    carrion: nextCarrion,
   };
   const summary = summarize(nextState, births, deaths);
-  return { ...nextState, history: [...state.history, { ...summary, foodLeft: food }] };
+  return {
+    ...nextState,
+    // foodLeft : ce qui reste de la nourriture deposee et des cadavres disponibles.
+    history: [...state.history, { ...summary, foodAvailable: availableToday, foodLeft: food }],
+  };
 }
 
 export function runForage(config: ForageConfig): ForageState {

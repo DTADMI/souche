@@ -66,7 +66,7 @@
 | --- | --- | --- | --- | --- |
 | P4-01 | Liaison genetique (carte de recombinaison, plusieurs locus par chromosome) | **attente** : la recombinaison libre fausse la diversite, mais le module demande une refonte du genotype | - | ☐ |
 | P4-02 | Dominance et epistasis | **decision** : utiles a la justesse, defavorables a l'attribution des effets | - | ☐ |
-| P4-03 | Ecologie : croissance logistique, Lotka-Volterra, predateurs et proies | **attente** : se construit maintenant sur `P4-11` (population variable et energie), et gagne a etre fait avec `P4-18` | - | ☐ |
+| P4-03 | Ecologie : croissance logistique, Lotka-Volterra, predateurs et proies | | `lv.ts` (11 tests) ; paradoxe de l'enrichissement mesure ; portrait de phase | ✅ |
 | P4-04 | Structure familiale (pedigree), puis regle de Hamilton | **attente** : depend de P4-03 pour la taille variable | - | ☐ |
 | P4-05 | Espace explicite : grille, distance, barriere | **attente** : depend de P4-01 (genotype multi-locus) | - | ☐ |
 | P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | **decision** : le mecanisme doit etre choisi avant d'etre code, sinon on code une intuition | - | ☐ |
@@ -81,7 +81,7 @@
 | P4-15 | `senescence` : mortalite croissante avec l'age | | `game.ts` (survie = 1 - age/maxAge), scenario et histogramme d'age | ✅ |
 | P4-16 | `games` : matrices de gains, strategies hereditaires | | `game.ts` (matrice arbitraire 2..9 strategies), scenario « strategie dominante » | ✅ |
 | P4-17 | `brain` : reseau minimal (entrees, sorties = actions), puis cerveaux hereditaires | **attente** : `P4-11` est fait ; il manque un rendu (P2-01) et un budget de calcul par agent | - | ☐ |
-| P4-18 | `seasons` : ressources variables, cadavres, digestion (matiere morte) | **attente** : `P4-11` fournit nourriture et energie ; il manque la variation saisonniere et le transfert de matiere morte, a faire avec `P4-03` | `forage.ts` | ☐ |
+| P4-18 | `seasons` : ressources variables, cadavres, digestion (matiere morte) | | `forage.ts` (saisons, cadavres, decomposition ; 15 tests) | ✅ |
 
 ## P7 - Rendu visuel
 

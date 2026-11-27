@@ -83,6 +83,9 @@ const AXIS_KEYS: Record<string, string> = {
   age: "age",
   strategie: "strategy",
   marqueur: "tag",
+  effectif: "effectif",
+  proies: "prey",
+  predateurs: "predators",
 };
 
 function axisKeyOf(label: string): string {
