@@ -16,9 +16,32 @@ export interface SoucheConfig {
   optimum: number[];
   /** Probabilite qu'un parent vienne d'une autre sous-population (modele en ilot). */
   migrationRate: number;
+  /**
+   * Optimum mobile : deplacement lineaire de l'optimum par generation.
+   * Absent ou 0 = optimum fixe, donc comportement identique aux versions precedentes.
+   */
+  optimumDrift?: number;
+  /** Optimum qui oscille : amplitude et periode (en generations). */
+  optimumAmplitude?: number;
+  optimumPeriod?: number;
+  /**
+   * Espace explicite : les sous-populations sont posees sur une grille, et la migration
+   * decroit avec la distance. `barrierColumn` bloque tout echange entre les colonnes de
+   * part et d'autre. Absent = modele en ilot uniforme (comportement precedent).
+   */
+  space?: SpaceConfig;
   /** Ecart-type tolere entre les phenotypes des deux parents ; 0 = panmixie. */
   assortativeMating: number;
   generations: number;
+}
+
+export interface SpaceConfig {
+  /** Colonnes de la grille : les sous-populations sont posees ligne par ligne. */
+  columns: number;
+  /** Distance a laquelle la migration tombe a 1/e. Plus petit = plus isole. */
+  falloff: number;
+  /** Colonne infranchissable : aucun echange ne traverse cette frontiere. */
+  barrierColumn?: number;
 }
 
 /** Un individu diploide : deux alleles par locus, 0 ou 1, effet additif. */

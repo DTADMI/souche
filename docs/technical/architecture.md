@@ -326,6 +326,33 @@ le **paradoxe de l'enrichissement**. Le pas de temps compte aussi : à `dt = 0,1
 paramètres s'amortissent (diffusion numérique), à `dt = 0,02` le cycle est plus franc. Le
 scénario retient K = 3000 et `dt = 0,05`, et deux tests bornent les deux régimes.
 
+### 8.7 Optimum mobile et espace explicite
+
+Deux champs **facultatifs** de `SoucheConfig`, qui laissent intacte toute configuration
+écrite avant :
+
+- `optimumDrift`, `optimumAmplitude`, `optimumPeriod` : l'optimum du milieu se déplace
+  (linéairement, ou en oscillation). Il est calculé par une **fonction pure**
+  (`optimumAt(config, deme, generation)`) plutôt que stocké : une valeur mutable rendrait le
+  résultat dépendant du nombre de lectures, et rendrait impossible de tracer la cible.
+- `space: { columns, falloff, barrierColumn }` : les sous-populations sont posées sur une
+  grille, la migration décroît avec la distance (`exp(-distance/falloff)`), et une colonne
+  barrière **annule** le poids des cibles de l'autre côté — une barrière ne rend pas la
+  migration improbable, elle la rend impossible.
+
+Le graphique `clines` (une courbe par sous-population) rend l'espace visible : sans lui, un
+effet de distance resterait invisible dans une moyenne.
+
+**Ce que la mesure a établi** : à graine et durée égales, une barrière augmente le Fst final
+(test dédié) ; depuis un coin de grille, le voisin est plus probable que l'opposé ; sans
+`space`, le tirage reste uniforme entre les autres sous-populations (comportement
+d'origine, testé).
+
+**Défaut corrigé en chemin** : `createSimulation` ne validait pas la configuration — seule
+la lecture d'un fichier le faisait. Une configuration construite dans le code partait donc
+sans contrôle. Un seul point d'entrée, un seul contrôle ; `generations: 0` reste accepté (0
+= état initial, sans pas), parce que l'interface interactive en dépend.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

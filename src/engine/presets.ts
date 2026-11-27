@@ -80,6 +80,43 @@ export const PRESETS: Preset[] = [
       generations: 500,
     },
   },
+  {
+    id: "mouvant",
+    label: "Optimum mobile",
+    description:
+      "L'optimum du milieu se deplace de 0,01 par generation. La population suit, mais toujours en retard : c'est ce retard qui coute, et il se mesure.",
+    config: {
+      ...base,
+      seed: 17,
+      individualsPerDeme: 300,
+      loci: 8,
+      mutationRate: 0.01,
+      effectSize: 0.25,
+      selectionWidth: 0.6,
+      optimum: [0],
+      optimumDrift: 0.01,
+      generations: 300,
+    },
+  },
+  {
+    id: "espace",
+    label: "Barriere et isolement",
+    description:
+      "Quatre sous-populations sur une grille, une barriere infranchissable entre les deux moities. Sans brassage, les deux cotes derivent separement : la structure apparait, et elle ne vient pas de la selection.",
+    config: {
+      ...base,
+      seed: 23,
+      demes: 4,
+      individualsPerDeme: 150,
+      loci: 8,
+      mutationRate: 0.002,
+      selectionWidth: 0,
+      optimum: [0],
+      migrationRate: 0.3,
+      space: { columns: 2, falloff: 0.5, barrierColumn: 1 },
+      generations: 200,
+    },
+  },
 ];
 
 export function presetById(id: string): Preset | undefined {

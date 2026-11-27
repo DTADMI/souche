@@ -25,6 +25,8 @@ function translatorFor(locale: "fr" | "en") {
 
 const specs = [
   ...chartsForRun(run({ ...PRESETS[0]!.config, generations: 3 })),
+  // Sous-populations multiples : le graphique des clines n'existe que dans ce cas.
+  ...chartsForRun(run({ ...PRESETS.find((preset) => preset.id === "espace")!.config, generations: 3 })),
   ...forageCharts(runForage({
     seed: 1, initialPopulation: 20, foodPerDay: 30, foodEnergy: 6, moveCost: 0.05,
     halfSaturation: 5, mutationSigma: 0.05, initialEnergy: 12, initialTraitMean: 1.5, days: 30,

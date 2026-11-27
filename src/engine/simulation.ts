@@ -1,9 +1,10 @@
 import { createDefaultFitnessCache, type FitnessCache } from "./fitness-cache";
 import { digest, type Observer } from "./observer";
 import { phenotypeOf, randomGenotype, recombine } from "./genome";
-import { mateWeight, optimumFor } from "./fitness";
+import { mateWeight, optimumAt } from "./fitness";
 import { createRng, type Rng } from "./rng";
 import { computeStats } from "./stats";
+import { validateConfig } from "./validate";
 import type { Individual, SimulationState, SoucheConfig } from "./types";
 
 /**
@@ -56,7 +57,20 @@ function sampleIndex(cumulativeWeights: Float64Array, rng: Rng): number {
   return low;
 }
 
+/**
+ * Point d'entree de toute execution.
+ *
+ * POURQUOI IL VALIDE ICI
+ * La validation n'existait qu'a la lecture d'un fichier : une configuration construite dans
+ * le code (editeur, test, script) partait donc sans controle, et une borne depassee
+ * produisait une simulation absurde au lieu d'un refus. Un seul chemin d'entree, un seul
+ * controle, et le refus nomme la borne fautive.
+ */
 export function createSimulation(config: SoucheConfig): SimulationState {
+  const problems = validateConfig(config);
+  if (problems.problems.length > 0) {
+    throw new Error(`Configuration refusee : ${problems.problems.join(" ; ")}`);
+  }
   const rng = createRng(config.seed);
   const individuals: Individual[] = [];
   let nextId = 1;
@@ -84,6 +98,62 @@ export interface StepOptions {
 }
 
 /** Une generation. Les sous-populations eteintes ne sont pas repeuplees. */
+/**
+ * Sous-population d'ou vient un parent migrant.
+ *
+ * Deux modeles, et le choix est declare par la configuration :
+ *   - sans `space`, tirage uniforme parmi les autres (modele en ilot) ;
+ *   - avec `space`, tirage pondere par exp(-distance / falloff), la distance etant celle de
+ *     la grille, et aucune traversee de la colonne-barriere.
+ *
+ * POURQUOI UNE GRILLE ET PAS DES COORDONNEES PAR INDIVIDU
+ * Les sous-populations sont deja l'unite de reproduction et de statistiques. Leur donner
+ * une position sur une grille suffit a produire l'isolement par la distance et une
+ * barriere, sans ajouter deux nombres par individu ni changer le format des fichiers de
+ * configuration.
+ */
+export function pickMigratingDeme(config: SoucheConfig, from: number, rng: Rng): number {
+  const space = config.space;
+  if (!space || config.demes <= 1) {
+    const other = rng.int(Math.max(1, config.demes - 1));
+    return (from + 1 + (other % Math.max(1, config.demes - 1))) % config.demes;
+  }
+
+  const columns = Math.max(1, Math.min(space.columns, config.demes));
+  const position = (deme: number): { x: number; y: number } => ({ x: deme % columns, y: Math.floor(deme / columns) });
+  const origin = position(from);
+
+  const weights: number[] = [];
+  for (let deme = 0; deme < config.demes; deme += 1) {
+    if (deme === from) {
+      weights.push(0);
+      continue;
+    }
+    const target = position(deme);
+    // La barriere separe les colonnes : franchir la frontiere n'est pas possible, donc le
+    // poids est nul, pas seulement faible.
+    if (space.barrierColumn !== undefined) {
+      const low = Math.min(origin.x, target.x);
+      const high = Math.max(origin.x, target.x);
+      if (low < space.barrierColumn && high >= space.barrierColumn) {
+        weights.push(0);
+        continue;
+      }
+    }
+    const distance = Math.hypot(target.x - origin.x, target.y - origin.y);
+    weights.push(Math.exp(-distance / Math.max(0.01, space.falloff)));
+  }
+
+  const total = weights.reduce((sum, value) => sum + value, 0);
+  if (total <= 0) return (from + 1) % config.demes;
+  let ticket = rng.next() * total;
+  for (let deme = 0; deme < weights.length; deme += 1) {
+    ticket -= weights[deme] ?? 0;
+    if (ticket <= 0) return deme;
+  }
+  return from;
+}
+
 export function stepGeneration(state: SimulationState, options: StepOptions = {}): SimulationState {
   const started = typeof performance !== "undefined" ? performance.now() : 0;
   const cache = options.cache ?? createDefaultFitnessCache();
@@ -99,7 +169,7 @@ export function stepGeneration(state: SimulationState, options: StepOptions = {}
     group.map((_, slot) =>
       cache.get(
         phenotypes[deme]?.[slot] ?? 0,
-        optimumFor(config.optimum, deme),
+        optimumAt(config, deme, state.generation),
         config.selectionWidth
       )
     )
@@ -117,8 +187,7 @@ export function stepGeneration(state: SimulationState, options: StepOptions = {}
       // Migration en ilot : parfoism, le parent vient d'une AUTRE sous-population.
       let parentDeme = deme;
       if (config.migrationRate > 0 && config.demes > 1 && rng.next() < config.migrationRate) {
-        parentDeme = rng.int(config.demes);
-        if (parentDeme === deme) parentDeme = (deme + 1 + rng.int(config.demes - 1)) % config.demes;
+        parentDeme = pickMigratingDeme(config, deme, rng);
       }
 
       const pool = groups[parentDeme] ?? [];

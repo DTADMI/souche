@@ -14,9 +14,9 @@ export {
   randomGenotype,
   recombine,
 } from "./genome";
-export { mateWeight, optimumFor, viabilityWeight } from "./fitness";
+export { mateWeight, optimumAt, optimumFor, viabilityWeight } from "./fitness";
 export { computeStats, expectedHeterozygosity, fixationCount, fst, observedHeterozygosity } from "./stats";
-export { createSimulation, run, stateDigest, stepGeneration, type StepOptions } from "./simulation";
+export { createSimulation, pickMigratingDeme, run, stateDigest, stepGeneration, type StepOptions } from "./simulation";
 export { validateConfig, type ValidationResult } from "./validate";
 export { parseConfigJson, serializeConfig, type ConfigImport } from "./config-io";
 export { createDefaultFitnessCache, createFitnessCache, type FitnessCache } from "./fitness-cache";

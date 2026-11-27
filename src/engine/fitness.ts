@@ -32,3 +32,24 @@ export function optimumFor(optimum: number[], deme: number): number {
   if (optimum.length === 0) return 0;
   return optimum[deme] ?? optimum[0] ?? 0;
 }
+
+/**
+ * Optimum a une generation donnee : fixe, en derive, ou oscillant.
+ *
+ * POURQUOI UNE FONCTION PURE ET PAS UN CHAMP MUTABLE
+ * L'optimum doit pouvoir etre recalcule pour n'importe quelle generation (rejouer une
+ * execution, tracer la cible sur un graphique) sans dependre de l'ordre des appels. Un
+ * champ modifie a chaque pas rendrait le resultat dependant du nombre de lectures.
+ */
+export function optimumAt(
+  config: { optimum: number[]; optimumDrift?: number; optimumAmplitude?: number; optimumPeriod?: number },
+  deme: number,
+  generation: number
+): number {
+  const base = optimumFor(config.optimum, deme);
+  const drift = (config.optimumDrift ?? 0) * generation;
+  const amplitude = config.optimumAmplitude ?? 0;
+  const period = config.optimumPeriod ?? 0;
+  const oscillation = amplitude !== 0 && period > 0 ? amplitude * Math.cos((2 * Math.PI * generation) / period) : 0;
+  return base + drift + oscillation;
+}

@@ -57,13 +57,33 @@ export function validateConfig(config: SoucheConfig): ValidationResult {
     "homogamie : 0 (panmixie) ou un ecart-type positif"
   );
   check(
-    Number.isInteger(config.generations) && config.generations >= 1 && config.generations <= LIMITS["generations.max"].value,
-    `generations : entier de 1 a ${LIMITS["generations.max"].value}`
+    // 0 est une duree valide : c'est l'etat initial, sans pas. L'interface interactive
+    // (creer puis avancer a la main) en depend.
+    Number.isInteger(config.generations) && config.generations >= 0 && config.generations <= LIMITS["generations.max"].value,
+    `generations : entier de 0 a ${LIMITS["generations.max"].value} (0 = etat initial seulement)`
   );
   check(
     config.demes * config.individualsPerDeme <= LIMITS["population.max"].value,
     `population totale : ${config.demes * config.individualsPerDeme} individus, ${LIMITS["population.max"].value} au maximum (au-dela, une generation depasse le temps d'une image)`
   );
+  const drift = config.optimumDrift ?? 0;
+  const amplitude = config.optimumAmplitude ?? 0;
+  const period = config.optimumPeriod ?? 0;
+  check(Number.isFinite(drift) && Math.abs(drift) <= 1, "derive de l'optimum : entre -1 et 1 par generation");
+  check(amplitude >= 0 && amplitude <= 100, "amplitude de l'optimum : de 0 a 100");
+  check(amplitude === 0 || (Number.isInteger(period) && period >= 2), "periode de l'optimum : entier d'au moins 2 generations");
+  if (config.space) {
+    const { columns, falloff, barrierColumn } = config.space;
+    check(
+      Number.isInteger(columns) && columns >= 1 && columns <= config.demes,
+      `colonnes de la grille : entier de 1 a ${config.demes} (le nombre de sous-populations)`
+    );
+    check(Number.isFinite(falloff) && falloff > 0 && falloff <= 100, "portee de la migration : de 0 (exclu) a 100");
+    check(
+      barrierColumn === undefined || (Number.isInteger(barrierColumn) && barrierColumn >= 1 && barrierColumn < columns),
+      "colonne-barriere : entier de 1 a colonnes - 1 (sinon elle ne separe rien)"
+    );
+  }
   check(
     config.optimum.length === 1 || config.optimum.length === config.demes,
     "optimum : une valeur (meme milieu partout) ou une par sous-population"

@@ -113,6 +113,26 @@ export function chartsForHistory(
   });
 
   if (history.some((stats) => stats.perDeme.length > 1)) {
+    // Cline : une courbe par sous-population. C'est le graphique qui montre l'espace
+    // explicite ; sans lui, un effet de distance resterait invisible.
+    const demes = history[0]?.perDeme.length ?? 0;
+    specs.push({
+      id: "clines",
+      kind: "line",
+      title: "Phenotype moyen par sous-population",
+      xLabel: "generation",
+      yLabel: "unites de phenotype",
+      series: Array.from({ length: demes }, (_, deme) =>
+        series(
+          `sous-population ${deme + 1}`,
+          CHART_COLORS.frequencies[deme % CHART_COLORS.frequencies.length] ?? "#4b5563",
+          history.map((stats, index) => ({ x: generations[index] ?? 0, y: stats.perDeme[deme] ?? 0 })),
+          maxPoints
+        )
+      ),
+      note: "Des courbes qui divergent = un cline ; des courbes confondues = la migration melange tout.",
+    });
+
     specs.push({
       id: "fst",
       kind: "line",

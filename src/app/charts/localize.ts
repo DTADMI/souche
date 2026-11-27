@@ -44,9 +44,10 @@ export function localizeChart(spec: ChartSpec, translator: Translator, context: 
       const key = `chart.${spec.id}.series.${index}`;
       if (translator.has(key)) return { ...item, label: translator.td(key, params) };
       // Les series engendrees (un locus par courbe) ont un gabarit, pas un libelle fixe.
-      const locus = /^locus (\d+)$/.exec(item.label);
-      if (locus && translator.has(`chart.${spec.id}.series`)) {
-        return { ...item, label: translator.td(`chart.${spec.id}.series`, { n: locus[1] ?? "" }) };
+      // Series engendrees (un locus, une sous-population par courbe) : un gabarit suffit.
+      const generated = /^(?:locus|sous-population) (\d+)$/.exec(item.label);
+      if (generated && translator.has(`chart.${spec.id}.series`)) {
+        return { ...item, label: translator.td(`chart.${spec.id}.series`, { n: generated[1] ?? "" }) };
       }
       return item;
     }),
