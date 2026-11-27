@@ -54,6 +54,8 @@
 | P3-02 | Mecanismes activables a la carte (registre ferme, pas de code charge) | **attente** : depend de P2-06 (editeur de configuration) | - | ☐ |
 | P3-03 | Comparaison de deux executions (meme graine, un mecanisme de plus) | **attente** : depend de P2-02 (les courbes doivent exister pour se superposer) | - | ☐ |
 | P3-04 | Enregistrement d'une session en images (GIF ou WebM) | **assumee** : cout de mise en oeuvre eleve pour un benefice de demonstration | - | ☐ |
+| P3-05 | Concepts composables (seuls ou combines, ordre explicite) | | `src/engine/concepts.ts`, `tests/concepts-charts.test.ts` | ✅ |
+| P3-06 | Graphiques derives d'une execution (cinq series + distribution) | | `src/engine/charts.ts`, `tests/concepts-charts.test.ts` | ✅ |
 
 ## P4 - Modules scientifiques
 
@@ -66,6 +68,16 @@
 | P4-05 | Espace explicite : grille, distance, barriere | **attente** : depend de P4-01 (genotype multi-locus) | - | ☐ |
 | P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | **decision** : le mecanisme doit etre choisi avant d'etre code, sinon on code une intuition | - | ☐ |
 | P4-07 | Optimum mobile (environnement qui change) | **attente** : depend de P2-02 (la courbe doit exister pour montrer le deplacement) | - | ☐ |
+
+## P7 - Rendu visuel
+
+| ID | Tache | Raison si ouvert | Artefact | Statut |
+| --- | --- | --- | --- | --- |
+| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | **attente** : depend de P2-01 (la coquille web) | `architecture.md` section 9 | ☐ |
+| P7-02 | Controle automatise du contraste (WCAG AA) sur la palette | **attente** : depend de P7-01 | - | ☐ |
+| P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | **attente** : depend de P2-01 | - | ☐ |
+| P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | **attente** : depend de P2-01 | - | ☐ |
+| P7-05 | Verifier que la couleur n'est jamais le seul canal (niveaux de gris, motifs) | **attente** : depend de P7-04 | - | ☐ |
 
 ## P5 - Demonstration dans nebula-forge-web
 

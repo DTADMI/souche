@@ -26,6 +26,9 @@ Le plan complet, avec les taches ouvertes et leur raison, est dans
 pnpm install
 pnpm demo            # scenario "derive" (temoin)
 pnpm demo selection  # selection directionnelle
+pnpm demo clines     # cline et migration
+pnpm demo disruption # selection disruptive et homogamie
+pnpm demo selection selection,drift   # concepts combines, dans cet ordre
 pnpm test            # 47 tests
 pnpm typecheck
 ```
@@ -37,7 +40,9 @@ empreinte d'etat : deux executions de la meme configuration donnent la meme empr
 
 Fait : genotype diploide additif, selection de viabilite gaussienne, mutation ponctuelle,
 derive par echantillonnage, migration en ilot, homogamie, statistiques (heterozygosite,
-Fst, fixations), extinction locale.
+Fst, fixations), extinction locale, **concepts composables** (chaque mecanisme peut etre
+lance seul ou combine aux autres, dans l'ordre choisi) et **graphiques** derives d'une
+execution (phenotype, variance, heterozygosite, Fst, frequences alleliques, distribution).
 
 Ne fait pas (declare, et planifie) : dominance, epistasis, liaison genetique, structure
 d'age, espace explicite, ecologie, structure familiale (donc pas encore de regle de

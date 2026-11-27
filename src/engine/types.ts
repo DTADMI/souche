@@ -45,6 +45,8 @@ export interface GenerationStats {
   fixations: number;
   /** Phenotype moyen par sous-population. */
   perDeme: number[];
+  /** Frequence de l'allele 1, locus par locus : matiere premiere des graphiques. */
+  alleleFrequencies: number[];
 }
 
 export interface SimulationState {

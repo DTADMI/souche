@@ -21,7 +21,18 @@ export { validateConfig, type ValidationResult } from "./validate";
 export { parseConfigJson, serializeConfig, type ConfigImport } from "./config-io";
 export { createDefaultFitnessCache, createFitnessCache, type FitnessCache } from "./fitness-cache";
 export { createObserver, digest, type Observer, type ObserverSummary } from "./observer";
+export {
+  CHART_COLORS,
+  chartsForHistory,
+  chartsForRun,
+  distributionChart,
+  type ChartKind,
+  type ChartPoint,
+  type ChartSeries,
+  type ChartSpec,
+} from "./charts";
 export { PRESETS, presetById, type Preset } from "./presets";
+export { CONCEPTS, conceptById, runConcepts, type Concept, type ConceptContext, type ConceptRunOptions } from "./concepts";
 export type {
   GenerationStats,
   Individual,

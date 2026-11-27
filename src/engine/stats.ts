@@ -47,6 +47,20 @@ export function observedHeterozygosity(individuals: Individual[], loci: number):
   return total / loci;
 }
 
+/** Frequence de l'allele 1, locus par locus. */
+export function alleleFrequencies(individuals: Individual[], loci: number): number[] {
+  const frequencies: number[] = [];
+  if (individuals.length === 0) return frequencies;
+  for (let locus = 0; locus < loci; locus += 1) {
+    let copies = 0;
+    for (const individual of individuals) {
+      copies += (individual.genotype[locus * 2] ?? 0) + (individual.genotype[locus * 2 + 1] ?? 0);
+    }
+    frequencies.push(copies / (individuals.length * 2));
+  }
+  return frequencies;
+}
+
 export function fixationCount(individuals: Individual[], loci: number): number {
   if (individuals.length === 0) return 0;
   let fixed = 0;
@@ -97,6 +111,7 @@ export function computeStats(state: SimulationState): GenerationStats {
     fst: fst(individuals, config),
     fixations: fixationCount(individuals, config.loci),
     perDeme,
+    alleleFrequencies: alleleFrequencies(individuals, config.loci),
   };
 }
 

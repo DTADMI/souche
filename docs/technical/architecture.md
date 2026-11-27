@@ -83,6 +83,7 @@ correspond pas a la ligne correspondante.
 | `mutation.rate.max` | 0.1 | par allele et generation | au-dela, la mutation detruit l'information plus vite que la selection ne la construit | borne du curseur |
 | `selection.width.min` | 0.05 | unites de phenotype | en dessous, la fitness est nulle partout et la population s'eteint en une generation | avertissement, pas blocage |
 | `migration.rate.max` | 0.5 | par generation | au-dela, les sous-populations sont panmictiques : plus de structure a observer | borne du curseur |
+| `chart.points.max` | 1200 | points par serie | un point par pixel utile : au-dela, la courbe devient une tache | decimation deterministe (premier, dernier, pas regulier) |
 | `config.bytes` | 65536 | octets | une configuration tient en moins de 1 Ko | refus avant analyse |
 | `effect.size.max` | 1 | unites de phenotype | au-dela, l'optimum et la largeur de selection perdent leur sens lisible | borne de saisie |
 
@@ -187,7 +188,71 @@ qui rend un bogue reproductible sans le fichier de l'utilisateur.
 
 ---
 
-## 8. Demonstration dans nebula-forge-web
+## 8. Concepts composables, executions et graphiques
+
+**L'intention du produit** : simuler, separement ou ensemble, differents concepts
+biologiques et mathematico-biologiques, du plus simple au plus complique, avec un rendu
+visuel attractif.
+
+### 8.1 Un concept est un operateur
+
+Chaque mecanisme est une fonction `(etat) -> etat` dans `src/engine/concepts.ts` :
+
+| Concept | Operateur | Equation |
+| --- | --- | --- |
+| `selection` | tirage pondere par la viabilite, par sous-population | `w(z) = exp(-(z-theta)^2/(2 omega^2))` |
+| `drift` | tirage uniforme (goulet d'etranglement) | `Var(p') = p(1-p)/(2N)` |
+| `mutation` | bascule allele par allele | `p' = p(1-mu) + (1-p)mu` |
+| `migration` | remplacement d'une fraction par des individus venus d'ailleurs | `p' = (1-m)p + m p_barre` |
+| `reproduction` | une generation Wright-Fisher panmictique | recombinaison libre + mutation |
+
+Trois consequences tenues par des tests :
+
+1. **Seul** : chaque concept est verifiable isolement (`selection` pousse le phenotype,
+   `drift` fait deriver, `mutation` remonte l'heterozygosite, `migration` efface le Fst).
+2. **Ensemble** : la composition est l'ordre d'application ; `["selection", "drift"]` donne
+   un resultat different de chacun seul, et le tout reste deterministe.
+3. **Par defaut** : sans liste de concepts, on retombe sur le pas complet, donc une seule
+   implementation du Wright-Fisher complet a maintenir.
+
+Une liste de concepts inconnus est refusee en nommant ceux qui existent : un fichier de
+scenario ne peut pas pretendre appliquer un mecanisme que le moteur n'a pas.
+
+### 8.2 Une execution produit des graphiques, pas des pixels
+
+`src/engine/charts.ts` produit des **descriptions** de graphiques (`ChartSpec`) :
+titre, axes, series nommees avec leur couleur et leurs points, et une note qui dit ce que
+le graphique ne dit pas. Cinq graphiques sont derives d'une histoire (phenotype moyen,
+variance, heterozygosite attendue et observee, Fst, frequences alleliques) et un sixieme
+de l'etat final (distribution des phenotypes). Le Fst n'apparait qu'a partir de deux
+sous-populations, et les frequences alleliques au-dela de 8 locus, parce qu'une courbe
+qui se confond avec les autres ne montre rien.
+
+Decouper ainsi permet trois sorties avec un seul calcul : canvas dans l'interface, SVG dans
+un rapport, CSV pour un tableur. Une serie est decimee a `chart.points.max` points par un
+pas regulier (premier, dernier, pas constant) : ni une moyenne glissante ni un tirage
+aleatoire, qui changeraient la courbe ou la rendraient irreproductible.
+
+## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
+
+Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la
+science ni les valeurs du studio :
+
+1. **Attachant, pas recompense.** Les creatures sont des formes rondes, une palette douce,
+   des yeux. Aucun score, aucun niveau, aucun bouton « ameliorer », aucun classement : le
+   produit ne fait pas elever un animal de compagnie, il montre des populations.
+2. **La couleur dit le phenotype, pas la qualite.** La couleur vient d'une palette discrete
+   indexee sur le phenotype (et non d'un degrade vert-rouge, qui se lit comme bon-mauvais).
+   Deux groupes visuellement distincts restent distinguables en niveaux de gris.
+3. **Le mouvement explique, il ne capte pas.** Respiration lente, transitions douces, aucun
+   clignotement ; sous `prefers-reduced-motion`, l'animation est remplacee par un pas a pas,
+   pas supprimee.
+
+Regles de lisibilite qui s'appliquent en meme temps : contraste WCAG AA (4,5:1) pour tout
+texte, aucune information portee par la seule couleur, et une vue « donnees » qui porte les
+memes nombres que le dessin. Un controle de contraste automatise est prevu (tache `P7-01`).
+
+## 10. Demonstration dans nebula-forge-web
 
 La vitrine NFW aura un onglet de demonstration. Deux options etaient possibles :
 
@@ -208,7 +273,7 @@ genome, ni import de fichier (surface d'attaque inutile pour une demonstration).
 
 ---
 
-## 9. Ce que ce document ne resout pas
+## 11. Ce que ce document ne resout pas
 
 - **La speciation complete** : le moteur montre une separation de phenotypes et une montee
   du Fst, pas un isolement reproducteur (module `speciation`).

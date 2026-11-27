@@ -46,6 +46,10 @@ export const LIMITS = {
     value: 0.5,
     why: "au-dela de 50 % de migrants par generation, les sous-populations sont panmictiques : il n'y a plus de structure a observer",
   },
+  "chart.points.max": {
+    value: 1200,
+    why: "un point par pixel utile : au-dela de 1200 points, une courbe de 1200 px ne distingue plus les points, elle ressemble a une tache",
+  },
   "config.bytes": {
     value: 65536,
     why: "une configuration complete tient en moins de 1 Ko ; 64 Ko laissent la marge d'un fichier commente et n'arretent que les erreurs de fichier",

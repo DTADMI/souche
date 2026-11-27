@@ -1,13 +1,24 @@
 #!/usr/bin/env tsx
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
-import { PRESETS, computeStats, createObserver, presetById, run, validateConfig } from "../engine/index";
+import {
+  CONCEPTS,
+  PRESETS,
+  chartsForRun,
+  computeStats,
+  createObserver,
+  presetById,
+  run,
+  runConcepts,
+  validateConfig,
+} from "../engine/index";
 
 /**
  * Demonstration en ligne de commande : elle sert de preuve que le moteur tourne
  * sans interface. Usage : pnpm demo [id-de-scenario]
  */
 const requested = process.argv[2];
+const conceptList = (process.argv[3] ?? "").split(",").map((item) => item.trim()).filter(Boolean);
 const preset = requested ? presetById(requested) : PRESETS[0];
 
 if (!preset) {
@@ -30,7 +41,14 @@ console.log(
 );
 
 const observer = createObserver();
-const state = run(preset.config, { observer });
+const state = runConcepts(preset.config, {
+  observer,
+  ...(conceptList.length > 0 ? { concepts: conceptList } : {}),
+});
+if (conceptList.length > 0) {
+  console.log(`Concepts appliques, dans cet ordre : ${conceptList.join(" -> ")}`);
+  console.log(`Disponibles : ${CONCEPTS.map((concept) => concept.id).join(", ")}\n`);
+}
 const header = ["generation", "phenotype_moyen", "variance", "het_attendue", "het_observee", "fst", "fixations", "fitness"];
 console.log(header.join("\t"));
 
@@ -67,7 +85,8 @@ const rows = [
     ].join(",")
   ),
 ];
-const output = `out/${preset.id}.csv`;
+const output = `out/${preset.id}${conceptList.length > 0 ? `-${conceptList.join("+")}` : ""}.csv`;
+mkdirSync("out", { recursive: true });
 writeFileSync(output, `${rows.join("\n")}\n`, "utf8");
 
 const summary = observer.summary();
@@ -78,4 +97,9 @@ console.log(
   `Cout : ${summary.totalMs} ms au total, ${summary.meanMsPerGeneration} ms par generation, pic ${summary.maxMsPerGeneration} ms`
 );
 console.log(`Empreinte d'etat : ${summary.finalDigest} (reproductible avec la meme graine)`);
+const charts = chartsForRun(state);
+console.log(`Graphiques disponibles : ${charts.map((chart) => chart.id).join(", ")}`);
+for (const chart of charts.slice(0, 2)) {
+  console.log(`  - ${chart.title} : ${chart.series.length} serie(s), ${chart.series[0]?.points.length ?? 0} points`);
+}
 console.log(`Donnees : ${output}\n`);
