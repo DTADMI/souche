@@ -187,7 +187,8 @@ export function lvCharts(state: LvState): ChartSpec[] {
       "predateurs",
       history.map((point) => ({ x: point.prey, y: point.predators })),
       CHART_COLORS.observed,
-      "Un cycle ferme se lit ici et nulle part ailleurs : dans le temps, il ressemble a deux courbes qui montent et descendent."
+      "Un cycle ferme se lit ici et nulle part ailleurs : dans le temps, il ressemble a deux courbes qui montent et descendent.",
+      "trajectoire"
     ),
   ];
 }

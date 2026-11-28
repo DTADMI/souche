@@ -256,7 +256,8 @@ export function scatterOf(
   yLabel: string,
   points: Array<{ x: number; y: number }>,
   color: string = CHART_COLORS.phenotype,
-  note?: string
+  note?: string,
+  seriesLabel = "individus"
 ): ChartSpec {
   return {
     id,
@@ -264,7 +265,7 @@ export function scatterOf(
     title,
     xLabel,
     yLabel,
-    series: [{ label: "individus", color, points }],
+    series: [{ label: seriesLabel, color, points }],
     note: note ?? "Un point par individu.",
   };
 }
