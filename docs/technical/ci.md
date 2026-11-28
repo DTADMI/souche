@@ -12,16 +12,36 @@
 4. `vite build` : ce qui sera réellement servi.
 5. `playwright test` : 20 vérifications dans un vrai navigateur, en 1280 px et en 320 px.
 
-## Pourquoi deux endroits et pas un
+## Où la suite tourne réellement
 
-`.forgejo/workflows/ci.yml` décrit la suite complète, mais **aucun runner n'est encore
-enregistré** sur la forge : le fichier est donc, pour l'instant, une intention écrite et
-non une garantie. Le dire évite la confusion la plus coûteuse en vérification : croire que
-la CI vérifie alors qu'elle n'a jamais tourné.
+| Endroit | Ce que cela prouve | État |
+| --- | --- | --- |
+| `pnpm verify` sur le poste | le code compile, passe ses tests, tient son budget | actif |
+| `.forgejo/workflows/ci.yml` sur `popos-runner` | le code tourne **ailleurs que sur ce poste** | actif depuis le 2026-11-28 |
 
-L'ordre de mise en route est donc : la suite locale d'abord (elle tourne, elle bloque les
-commits), le runner ensuite (`P0-06`), et la CI n'ajoute alors que l'exécution sur une
-machine neuve.
+Le runner est un service systemd **utilisateur** (`forgejo-runner.service`), borné par le noyau
+(`MemoryMax=4G`, `CPUQuota=400%`) et limité à `capacity: 1` : la première borne est une
+convention du runner, la seconde une garantie (NF-RES-001, NF-RES-005). Détail d'installation :
+`docs/technical/forgejo.md`.
+
+## Trois mensonges de la même journée, et la garde qui les empêche
+
+La CI a « réussi » trois fois sans rien vérifier. Les trois formes méritent d'être connues, parce
+qu'aucune ne produit d'erreur visible.
+
+| Symptôme | Cause réelle | Correctif |
+| --- | --- | --- |
+| `success` en **12 s** | `container:` déclaré en plus du libellé du runner : Forgejo ignore le champ et marque le run réussi sans exécuter les étapes | champ retiré, image prise dans le libellé du runner |
+| **aucun run** créé | YAML invalide (un `:` dans une valeur `run:` non quotée) : Forgejo n'enregistre rien, sans message | valeur quotée + **garde de validation des workflows** |
+| `success` en **68 s** (crédible ?) | incertitude levée par une **expérience contrôlée** : une étape qui échoue volontairement | run 5 = `failure` en 62 s → les étapes tournent ; run 6 = `success` |
+
+La garde `scripts/check-workflow-yaml.mjs` valide chaque workflow avant le commit (YAML, section
+`on`, `runs-on`, `steps`, `uses` ou `run` par étape). Elle est câblée dans le hook pre-commit et
+dans `pnpm verify`, et son échec a été vérifié sur un fichier cassé (code 1 avec la ligne fautive).
+
+**La leçon de méthode** : une durée absurde est un soupçon, pas une réussite. Et « la CI est
+configurée » n'a jamais voulu dire « la CI vérifie » : il a fallu une expérience qui doit échouer
+pour le prouver.
 
 ## Les trois gardes de performance
 

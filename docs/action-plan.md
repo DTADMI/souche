@@ -14,8 +14,8 @@
 | P0-02 | Recherche : mecanismes et equations | | `docs/technical/evolution-modeles.md` | ✅ |
 | P0-03 | Architecture, qualites, limites | | `docs/technical/architecture.md` | ✅ |
 | P0-04 | Corpus des videos : methodes d'extraction, traitement, synthese | | `inspiration-videos.md`, `reference/youtube-corpus.md`, `scripts/nf-youtube-*.mjs` | ✅ |
-| P0-06 | Enregistrer un runner Forgejo pour executer `.forgejo/workflows/ci.yml` | **humaine** : le fichier de CI est ecrit, mais sans runner il n'a jamais tourne ; la suite locale fait foi en attendant (`ci.md`) | `.forgejo/workflows/ci.yml` | ☐ |
-| P0-05 | Depot Forgejo `nebula-forge/souche` | **humaine** : creation d'un depot via l'interface Forgejo, aucun jeton d'API sur ce poste (`git remote` prepare) | - | ☐ |
+| P0-06 | Enregistrer un runner Forgejo pour executer `.forgejo/workflows/ci.yml` | | `popos-runner` (forgejo-runner v13.2.2, service systemd borne) ; runs 4 a 6 verts, run 5 = echec controle ; garde `check-workflow-yaml.mjs` | ✅ |
+| P0-05 | Depot Forgejo `nebula-forge/souche` | | cree par API (201), remote `forgejo:nebula-forge/souche.git`, push autorise puis effectue ; `docs/technical/forgejo.md` | ✅ |
 
 ## P1 - Moteur v0.1
 

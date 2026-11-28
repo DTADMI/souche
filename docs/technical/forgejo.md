@@ -54,6 +54,17 @@ le noyau, pas surveillée). `capacity: 1` est la borne du runner lui-même ; `Me
 `CPUQuota` sont la borne du noyau. Les deux, parce que la première est une convention et la
 seconde une garantie.
 
+## Journal des runs (preuve que ça tourne)
+
+| Run | Durée | Statut | Ce qu'il prouve |
+| --- | --- | --- | --- |
+| 1 | pris puis démon arrêté | `cancelled` | ne jamais tester avec un démon lancé à la main |
+| 2 | 17 s | `failure` | première exécution réelle : la garde de performance échouait à tort (mesure de conteneur) |
+| 3 | 63 s | `success` | **faux** : `container:` faisait ignorer les étapes |
+| 4 | 68 s | `success` | workflow corrigé, durée crédible mais non prouvée |
+| 5 | 62 s | `failure` | **expérience contrôlée** : une étape qui échoue → les étapes tournent |
+| 6 | 62 s | `success` | étape restaurée, tout est vert |
+
 ## Un incident, et ce qu'il apprend
 
 Le premier run (n° 1) a été **pris** par un démon lancé à la main, puis ce démon a été arrêté : le
