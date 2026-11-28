@@ -84,6 +84,21 @@ export function validateConfig(config: SoucheConfig): ValidationResult {
       "colonne-barriere : entier de 1 a colonnes - 1 (sinon elle ne separe rien)"
     );
   }
+  if (config.linkage) {
+    const { chromosomes, recombinationRate } = config.linkage;
+    check(
+      Array.isArray(chromosomes) && chromosomes.length === config.loci,
+      `liaison : un chromosome par locus (${config.loci} attendus)`
+    );
+    check(
+      chromosomes.every((value) => Number.isInteger(value) && value >= 0),
+      "liaison : chaque chromosome est un entier positif ou nul"
+    );
+    check(
+      recombinationRate > 0 && recombinationRate <= 0.5,
+      "liaison : taux de recombinaison entre 0 (exclu) et 0,5 (0,5 = libre)"
+    );
+  }
   if (config.epistasis) {
     check(
       config.epistasis.length <= Math.max(1, Math.floor((config.loci * (config.loci - 1)) / 2)),

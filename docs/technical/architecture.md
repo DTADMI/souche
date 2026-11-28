@@ -367,6 +367,25 @@ aurait attribué à la génétique ce qui revient à l'écologie. Le rapport exp
 `totalIndex` et `intrinsicIndex` ; l'intrinsèque est nul sans règle (0,000) et vaut 0,06 à
 0,11 avec elle, où il plafonne (hétérozygotie et pénalité par copie).
 
+### 8.9 Liaison génétique
+
+`linkage: { chromosomes, recombinationRate }` (facultatif) fait passer la recombinaison du
+tirage **locus par locus** à une transmission **en blocs** : un haplotype de départ chez
+chaque parent, puis un crossover à chaque frontière entre locus voisins avec la probabilité
+donnée. Sans le champ, le comportement est celui d'avant, à l'identique.
+
+Le déséquilibre de liaison est mesuré dans `stats.ts` par **corrélation de dosage** (0, 1 ou
+2 copies), et non par un r² haplotypique : les génotypes sont non phasés, et une inférence de
+phase demanderait un modèle de plus. Deux locus de chromosomes différents sont exclus du
+calcul — leur corrélation nulle mélangerait « pas de liaison » et « distance grande ».
+
+**Ce que la mesure a établi, et ce qu'elle a corrigé.** Sur 400 individus, 6 locus, 200
+générations, carte serrée (0,005) contre recombinaison libre, même graine : LD à distance 1
+= **0,210** contre **0,030**. Le signal est net. En revanche la **décroissance n'est pas
+monotone** (0,210 / 0,153 / 0,078 / 0,217 / 0,026 : le quatrième point remonte) : sous dérive
+seule, la courbe est bruitée. Le test vérifie donc l'écart entre les deux régimes, pas une
+monotonie qui n'existe pas, et le graphique le dit dans sa note.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

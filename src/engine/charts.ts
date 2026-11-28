@@ -73,7 +73,8 @@ function series(label: string, color: string, points: ChartPoint[], maxPoints: n
  */
 export function chartsForHistory(
   history: GenerationStats[],
-  maxPoints: number = LIMITS["chart.points.max"].value
+  maxPoints: number = LIMITS["chart.points.max"].value,
+  options: { linked?: boolean } = {}
 ): ChartSpec[] {
   if (history.length === 0) return [];
   const generations = history.map((stats) => stats.generation);
@@ -142,6 +143,25 @@ export function chartsForHistory(
       series: [series("Fst", CHART_COLORS.fst, history.map((stats, index) => ({ x: generations[index] ?? 0, y: stats.fst })), maxPoints)],
       note: "Fst = (Ht - Hs)/Ht ; 0 = panmixie, 1 = sous-populations fixees sur des alleles differents.",
     });
+  }
+
+  // Liaison : la decroissance du desequilibre avec la distance est LA signature d'un
+  // genome cartographie. Sans ce graphique, une liaison ne se verrait nulle part.
+  // Le desequilibre se calcule toujours (il coute peu) mais ne se trace que si une carte
+  // de liaison est declaree : sinon le graphique montrerait du bruit presente comme un fait.
+  const ld = options.linked ? (history[history.length - 1]?.ldByDistance ?? []) : [];
+  if (ld.length > 0) {
+    specs.push(
+      scatterOf(
+        "linkage",
+        "Decroissance du desequilibre de liaison",
+        "distance (locus)",
+        "correlation de dosage",
+        ld.map((value, index) => ({ x: index + 1, y: value })),
+        CHART_COLORS.observed,
+        "Sous derive seule, cette courbe est bruitee : le signal robuste est l'ecart entre une carte serree et la recombinaison libre, pas la monotonie d'une execution. Mesure de dosage, pas r2 haplotypique : les genotypes ne sont pas phases."
+      )
+    );
   }
 
   const loci = history[0]?.alleleFrequencies.length ?? 0;
@@ -251,5 +271,9 @@ export function scatterOf(
 
 /** Toutes les sorties graphiques d'une execution, pretes a dessiner. */
 export function chartsForRun(state: SimulationState): ChartSpec[] {
-  return [...chartsForHistory(state.history), distributionChart(state), scatterChart(state)];
+  return [
+    ...chartsForHistory(state.history, LIMITS["chart.points.max"].value, { linked: state.config.linkage !== undefined }),
+    distributionChart(state),
+    scatterChart(state),
+  ];
 }

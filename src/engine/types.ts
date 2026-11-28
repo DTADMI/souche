@@ -35,9 +35,21 @@ export interface SoucheConfig {
    * d'alleles derives coute. Absent = aucune epistasis.
    */
   epistasis?: EpistasisRule[];
+  /**
+   * Carte de liaison : chromosome de chaque locus, et taux de recombinaison entre locus
+   * voisins d'un meme chromosome. Absent = recombinaison libre (comportement precedent).
+   */
+  linkage?: LinkageMap;
   /** Ecart-type tolere entre les phenotypes des deux parents ; 0 = panmixie. */
   assortativeMating: number;
   generations: number;
+}
+
+export interface LinkageMap {
+  /** Un chromosome par locus, dans l'ordre des locus le long du chromosome. */
+  chromosomes: number[];
+  /** Probabilite de crossover entre deux locus voisins (0,5 = libre). */
+  recombinationRate: number;
 }
 
 export interface EpistasisRule {
@@ -83,6 +95,11 @@ export interface GenerationStats {
   perDeme: number[];
   /** Frequence de l'allele 1, locus par locus : matiere premiere des graphiques. */
   alleleFrequencies: number[];
+  /**
+   * Desequilibre de liaison moyen par distance (correlation de dosage) :
+   * `ldByDistance[d]` = locus separes de d+1 positions.
+   */
+  ldByDistance: number[];
 }
 
 export interface SimulationState {

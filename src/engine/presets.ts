@@ -137,6 +137,24 @@ export const PRESETS: Preset[] = [
       epistasis: [{ a: 0, b: 2, penalty: 0.6 }],
     },
   },
+  {
+    id: "liaison",
+    label: "Liaison genetique",
+    description:
+      "Huit locus sur deux chromosomes, recombinaison serree (0,005). Mesure sur 400 individus et 200 generations : le desequilibre entre locus voisins monte a 0,21 avec la carte, contre 0,03 en recombinaison libre. La courbe n'est pas monotone - sous derive seule, elle est bruitee.",
+    config: {
+      ...base,
+      seed: 41,
+      demes: 1,
+      individualsPerDeme: 400,
+      loci: 8,
+      mutationRate: 0.001,
+      selectionWidth: 0,
+      optimum: [0],
+      generations: 200,
+      linkage: { chromosomes: [0, 0, 0, 0, 1, 1, 1, 1], recombinationRate: 0.005 },
+    },
+  },
 ];
 
 export function presetById(id: string): Preset | undefined {

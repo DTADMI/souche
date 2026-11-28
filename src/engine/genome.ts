@@ -48,9 +48,21 @@ export function mutateInPlace(genotype: Uint8Array, rate: number, rng: Rng): voi
 }
 
 /**
- * Recombinaison libre : un enfant tire un allele au hasard chez chacun de ses deux
- * parents, locus par locus. La recombinaison libre surestime la diversite par
- * rapport a un genome avec liaison ; c'est declare comme limite, pas cache.
+ * Recombinaison.
+ *
+ * DEUX MODES, ET LE MODE EST DECLARE PAR LA CONFIGURATION
+ * - Sans `linkage` : recombinaison libre, un allele tire au hasard chez chaque parent,
+ *   locus par locus. C'est le comportement precedent, conserve a l'identique pour que les
+ *   configurations et les resultats publies ne changent pas de sens.
+ * - Avec `linkage` : les locus d'un meme chromosome sont transmis en BLOC. On tire un
+ *   haplotype de depart chez chaque parent, puis on change d'haplotype avec la probabilite
+ *   `recombinationRate` a chaque frontiere entre locus voisins. Deux locus proches sont donc
+ *   presque toujours transmis ensemble, et le desequilibre de liaison persiste.
+ *
+ * POURQUOI UN CROSSOVER ENTRE LOCUS VOISINS, ET PAS UN NOMBRE DE CROSSOVERS TIRE AU HASARD
+ * Le modele ne dit rien de la longueur physique d'un chromosome : seule la distance
+ * genetique entre locus voisins a un sens mesurable ici. Un taux par intervalle est donc
+ * exactement ce que le modele peut porter.
  */
 export function recombine(
   mother: Uint8Array,
@@ -59,10 +71,33 @@ export function recombine(
   rng: Rng
 ): Uint8Array {
   const genotype = new Uint8Array(genotypeLength(config.loci));
-  for (let locus = 0; locus < config.loci; locus += 1) {
-    genotype[locus * 2] = alleleOf(mother, locus, rng.next() < 0.5 ? 0 : 1);
-    genotype[locus * 2 + 1] = alleleOf(father, locus, rng.next() < 0.5 ? 0 : 1);
+  const linkage = config.linkage;
+
+  if (!linkage) {
+    for (let locus = 0; locus < config.loci; locus += 1) {
+      genotype[locus * 2] = alleleOf(mother, locus, rng.next() < 0.5 ? 0 : 1);
+      genotype[locus * 2 + 1] = alleleOf(father, locus, rng.next() < 0.5 ? 0 : 1);
+    }
+    mutateInPlace(genotype, config.mutationRate, rng);
+    return genotype;
   }
+
+  // Un haplotype de depart par parent, puis changement a chaque frontiere avec la
+  // probabilite demandee : la transmission est en blocs, pas locus par locus.
+  let motherCopy: 0 | 1 = rng.next() < 0.5 ? 0 : 1;
+  let fatherCopy: 0 | 1 = rng.next() < 0.5 ? 0 : 1;
+
+  for (let locus = 0; locus < config.loci; locus += 1) {
+    const previous = locus > 0 ? linkage.chromosomes[locus - 1] : undefined;
+    const current = linkage.chromosomes[locus];
+    if (locus > 0 && current === previous && rng.next() < linkage.recombinationRate) {
+      motherCopy = motherCopy === 0 ? 1 : 0;
+      fatherCopy = fatherCopy === 0 ? 1 : 0;
+    }
+    genotype[locus * 2] = alleleOf(mother, locus, motherCopy);
+    genotype[locus * 2 + 1] = alleleOf(father, locus, fatherCopy);
+  }
+
   mutateInPlace(genotype, config.mutationRate, rng);
   return genotype;
 }
