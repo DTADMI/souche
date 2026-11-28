@@ -52,6 +52,27 @@ const { createDefaultFitnessCache, createSimulation, stepGeneration, PRESETS } =
   `file://${bundlePath}`
 );
 
+/**
+ * Etalon de charge : un travail CPU fixe, mesure dans la MEME execution que la performance.
+ *
+ * POURQUOI UN ETALON
+ * Une mesure absolue depend de la charge de la machine : sur un poste occupe (navigateur, IDE,
+ * runner de CI), les memes 1,6 ms deviennent 3,4 ms et la garde crie a la regression. Mesure
+ * faite le 2026-11-28 : le code etait inchange (A/B sans ecart mesurable) et la mesure avait
+ * double. Un etalon divise par la charge : si tout ralentit ensemble, le rapport reste stable.
+ */
+export function calibrate(iterations = 4_000_000) {
+  const start = process.hrtime.bigint();
+  let accumulator = 1;
+  for (let index = 0; index < iterations; index += 1) {
+    // Suite lineaire congruente : dependante du CPU, stable entre machines, impossible a
+    // optimiser par le compilateur (l'accumulateur est utilise ensuite).
+    accumulator = (accumulator * 1103515245 + 12345) % 2147483648;
+  }
+  const elapsed = Number(process.hrtime.bigint() - start) / 1e6;
+  return { ms: Number(elapsed.toFixed(3)), checksum: accumulator };
+}
+
 /** Mesure le cout moyen d'une generation pour une taille de population donnee. */
 export function measure(generations = 60, individuals = 2000) {
   const config = { ...PRESETS[0].config, individualsPerDeme: individuals, generations };
@@ -65,39 +86,89 @@ export function measure(generations = 60, individuals = 2000) {
   for (let index = 0; index < generations; index += 1) state = stepGeneration(state, { cache });
   const elapsedMs = Number(process.hrtime.bigint() - start) / 1e6;
 
+  const calibration = calibrate();
+  const msPerGeneration = Number((elapsedMs / generations).toFixed(3));
   return {
     individuals,
     generations,
-    msPerGeneration: Number((elapsedMs / generations).toFixed(3)),
+    msPerGeneration,
     msTotal: Number(elapsedMs.toFixed(1)),
     generation: state.generation,
+    calibrationMs: calibration.ms,
+    checksum: calibration.checksum,
+    // Mesure normalisee : la performance rapportee a l'etalon de la meme execution.
+    normalised: Number((msPerGeneration / calibration.ms).toFixed(4)),
   };
 }
 
-/** La garde, separable du calcul pour etre testee. */
-export function check(current, baseline, budget = BUDGET_MS, limit = REGRESSION_LIMIT) {
+/**
+ * La garde, separable du calcul pour etre testee.
+ *
+ * POURQUOI LA COMPARAISON A LA REFERENCE EST CONDITIONNELLE
+ * La reference est mesuree sur UNE machine. Dans un conteneur (CI Forgejo), le meme code mesure
+ * 3,3 ms au lieu de 1,6 ms : le rapport x1,99 ressemble a une regression alors que c'est un
+ * autre environnement. Comparer une mesure de conteneur a une reference de poste produirait un
+ * echec a chaque execution de la CI, donc une garde qu'on desactive - exactement ce qu'il ne faut
+ * pas. La reference ne s'applique donc que si le processeur est le meme ; le budget absolu, lui,
+ * s'applique partout.
+ */
+export function check(current, baseline, options = {}) {
+  const budget = options.budget ?? BUDGET_MS;
+  const limit = options.limit ?? REGRESSION_LIMIT;
+  const sameMachine =
+    options.sameMachine ?? (baseline ? (baseline.cpu ?? "inconnu") === (current.cpu ?? "inconnu") : false);
   const problems = [];
   if (current.msPerGeneration > budget) {
     problems.push(
       `budget depasse : ${current.msPerGeneration} ms par generation pour ${current.individuals} individus (budget ${budget} ms)`
     );
   }
-  if (baseline && current.msPerGeneration > baseline.msPerGeneration * limit) {
-    problems.push(
-      `regression : ${current.msPerGeneration} ms contre ${baseline.msPerGeneration} ms en reference, soit x${(
-        current.msPerGeneration / baseline.msPerGeneration
-      ).toFixed(2)} (limite x${limit})`
-    );
+  // La comparaison porte sur la mesure NORMALISEE quand les deux cotes ont un etalon : c'est
+  // elle qui survit a une machine chargee. Sans etalon en reference (ancien format), on
+  // n'invente pas de comparaison.
+  if (baseline && sameMachine) {
+    if (baseline.normalised !== undefined && current.normalised !== undefined) {
+      const ratio = current.normalised / baseline.normalised;
+      if (ratio > limit) {
+        problems.push(
+          `regression normalisee : ${current.normalised} contre ${baseline.normalised} en reference, soit x${ratio.toFixed(
+            2
+          )} (limite x${limit}) ; brut ${current.msPerGeneration} ms contre ${baseline.msPerGeneration} ms`
+        );
+      }
+    } else if (current.msPerGeneration > baseline.msPerGeneration * limit) {
+      // Reference d'ancien format (sans etalon) : on compare le brut, en le disant.
+      problems.push(
+        `regression (brut, reference sans etalon) : ${current.msPerGeneration} ms contre ${baseline.msPerGeneration} ms, soit x${(
+          current.msPerGeneration / baseline.msPerGeneration
+        ).toFixed(2)} (limite x${limit})`
+      );
+    }
   }
   return problems;
 }
 
 function selftest() {
+  const sameCpu = { cpu: "CPU-A" };
   const cases = [
-    { name: "budget depasse", current: { msPerGeneration: 20, individuals: 2000 }, baseline: null, expect: true },
-    { name: "regression x1.5", current: { msPerGeneration: 15, individuals: 2000 }, baseline: { msPerGeneration: 10 }, expect: true },
-    { name: "stable", current: { msPerGeneration: 10.5, individuals: 2000 }, baseline: { msPerGeneration: 10 }, expect: false },
-    { name: "plus rapide", current: { msPerGeneration: 6, individuals: 2000 }, baseline: { msPerGeneration: 10 }, expect: false },
+    { name: "budget depasse", current: { msPerGeneration: 20, individuals: 2000, ...sameCpu }, baseline: null, expect: true },
+    { name: "regression x1.5", current: { msPerGeneration: 15, individuals: 2000, ...sameCpu }, baseline: { msPerGeneration: 10, ...sameCpu }, expect: true },
+    { name: "stable", current: { msPerGeneration: 10.5, individuals: 2000, ...sameCpu }, baseline: { msPerGeneration: 10, ...sameCpu }, expect: false },
+    { name: "plus rapide", current: { msPerGeneration: 6, individuals: 2000, ...sameCpu }, baseline: { msPerGeneration: 10, ...sameCpu }, expect: false },
+    { name: "autre processeur : reference ignoree", current: { msPerGeneration: 3.3, individuals: 2000, cpu: "CPU-B" }, baseline: { msPerGeneration: 1.6, cpu: "CPU-A" }, expect: false },
+    { name: "autre processeur mais budget depasse", current: { msPerGeneration: 20, individuals: 2000, cpu: "CPU-B" }, baseline: { msPerGeneration: 1.6, cpu: "CPU-A" }, expect: true },
+    {
+      name: "machine chargee : brut double, normalise stable",
+      current: { msPerGeneration: 3.3, individuals: 2000, ...sameCpu, normalised: 0.05, calibrationMs: 66 },
+      baseline: { msPerGeneration: 1.6, ...sameCpu, normalised: 0.05, calibrationMs: 32 },
+      expect: false,
+    },
+    {
+      name: "machine chargee mais vrai ralentissement normalise",
+      current: { msPerGeneration: 3.3, individuals: 2000, ...sameCpu, normalised: 0.09, calibrationMs: 36 },
+      baseline: { msPerGeneration: 1.6, ...sameCpu, normalised: 0.05, calibrationMs: 32 },
+      expect: true,
+    },
   ];
   let failures = 0;
   for (const testCase of cases) {
@@ -107,7 +178,7 @@ function selftest() {
     if (!ok) failures += 1;
     console.log(`${ok ? "OK  " : "ECHEC"} ${testCase.name} -> ${problems.length === 0 ? "accepte" : problems[0]}`);
   }
-  console.log(failures === 0 ? "autotest : 4/4" : `autotest : ${failures} echec(s)`);
+  console.log(failures === 0 ? "autotest : 8/8" : `autotest : ${failures} echec(s)`);
   process.exit(failures === 0 ? 0 : 1);
 }
 
@@ -125,7 +196,17 @@ const problems = check(current, baseline);
 console.log(
   `mesure : ${current.msPerGeneration} ms par generation (${current.individuals} individus, ${current.generations} generations, ${current.cpu})`
 );
-if (baseline) console.log(`reference : ${baseline.msPerGeneration} ms (mesuree le ${baseline.measuredAt})`);
+console.log(
+  `etalon : ${current.calibrationMs} ms pour 4 M d'iterations -> mesure normalisee ${current.normalised}`
+);
+if (baseline) {
+  const sameMachine = (baseline.cpu ?? "inconnu") === (current.cpu ?? "inconnu");
+  console.log(
+    `reference : ${baseline.msPerGeneration} ms (mesuree le ${baseline.measuredAt} sur ${baseline.cpu}${
+      sameMachine ? "" : " - processeur different, comparaison ignoree"
+    })`
+  );
+}
 
 if (args.has("--update")) {
   writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);

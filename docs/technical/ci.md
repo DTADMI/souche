@@ -23,13 +23,20 @@ L'ordre de mise en route est donc : la suite locale d'abord (elle tourne, elle b
 commits), le runner ensuite (`P0-06`), et la CI n'ajoute alors que l'exécution sur une
 machine neuve.
 
-## Les deux gardes de performance
+## Les trois gardes de performance
 
 - **Budget absolu** : 16 ms par génération à 2000 individus. Au-delà, une image ne tient
   plus dans une frame à 60 Hz, et l'interface saccade pour une raison mesurable.
 - **Référence versionnée** : une régression de plus de 20 % par rapport à
   `perf-baseline.json` échoue, même si le budget absolu est respecté. Une machine plus
   lente donne un autre temps ; la comparaison sur la même machine attrape la régression.
+- **Étalon de charge** : chaque mesure inclut un travail CPU fixe (suite congruentielle de
+  4 M d'itérations), et la comparaison porte sur `ms/génération / étalon`. Pourquoi : le
+  2026-11-28, la CI Forgejo a échoué sur une « régression ×1,99 » — mesure en conteneur
+  (3,3 ms) contre référence de poste (1,6 ms) — et la même journée, sur le poste chargé
+  (navigateur, IDE, runner), le code **inchangé** (A/B sans écart mesurable) mesurait 3,4 ms.
+  Sans étalon, cette garde aurait été désactivée par ceux qu'elle gêne ; avec lui, elle reste
+  stricte. Sans étalon en référence (ancien format), le brut est comparé et c'est dit.
 
 `node scripts/measure-perf.mjs --update` réécrit la référence : c'est une décision, à
 prendre en connaissance de cause et à mentionner dans le message de commit.
