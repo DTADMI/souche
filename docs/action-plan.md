@@ -119,8 +119,8 @@
 | --- | --- | --- | --- | --- |
 | R-01 | Traiter le corpus de 37 videos (transcriptions, fiches, index) | | `scripts/nf-youtube-corpus.mjs`, `docs/reference/youtube-corpus.md` (28 transcriptions) | ✅ |
 | R-02 | Resoudre l'entree du registre sur le corpus de videos | | `docs/technical/research-ledger.json` (resolue le 2026-11-27) | ✅ |
-| R-03 | Completer les ISBN des ouvrages cites | **information manquante** : quota de recherche epuise dans cette passe | `evolution-modeles.md` section 13 | ☐ |
-| R-04 | Verifier le taux de substitution neutre sur une longue execution | **assumee** : verification de la theorie neutre, sans effet sur le produit | - | ☐ |
+| R-03 | Completer les ISBN des ouvrages cites | | `evolution-modeles.md` section 13 : 4 ISBN verifies (Kimura 978-0-521-31793-1, Falconer 978-0-582-24302-6, Hartl 978-0-87893-308-2, Nowak 978-0-674-02338-3, Fisher variorum 978-0-19-850440-5) ; Darwin et Wright cites sans ISBN (l'ISBN n'existait pas) | ✅ |
+| R-04 | Verifier le taux de substitution neutre sur une longue execution | | `docs/technical/verification-substitutions.md` + `tests/substitutions.test.ts` ; resultat NEGATIF documente : le modele a deux alleles reversibles n'a pas de fixation absorbante | ✅ |
 | R-05 | Revue de litterature sur les mecanismes de speciation | **attente** : depend de la decision P4-06 | - | ☐ |
 | R-06 | Deux videos du corpus sans piste ni description (`oiRWFP8rvIU`, `vYqLXlkG2i0`) | **bloquee** : `yt-dlp` ne rend ni sous-titres ni description (video retiree, privee ou bloquee par region) ; a reprendre depuis un poste ou une session permettant de verifier | `docs/reference/youtube-corpus.md` | ☐ |
 

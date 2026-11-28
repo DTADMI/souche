@@ -375,17 +375,34 @@ References primaires verifiees dans cette passe (page ou DOI ouvert) :
   *Journal of Theoretical Biology*, 7, 1-16.
   DOI : 10.1016/0022-5193(64)90038-4
 
-Ouvrages de reference (edition et ISBN **a completer** avant citation publique, tache
-`R-03` de l'action-plan) :
+Ouvrages de reference, avec edition et ISBN verifies (tache `R-03`, sources en fin de
+section) :
 
-- Darwin, C. (1859). *On the Origin of Species*.
-- Fisher, R. A. (1930). *The Genetical Theory of Natural Selection*.
-- Wright, S. (1931, 1932). Evolution in Mendelian populations.
-- Kimura, M. (1983). *The Neutral Theory of Molecular Evolution*.
-- Falconer, D. S. & Mackay, T. F. C. (1996). *Introduction to Quantitative Genetics*.
-- Hartl, D. L. & Clark, A. G. (2007). *Principles of Population Genetics*.
-- Nowak, M. A. (2006). *Evolutionary Dynamics*.
+- Darwin, C. (1859). *On the Origin of Species*. London: John Murray. **Pas d'ISBN** : le
+  numero normalise n'existait pas en 1859, et les reeditions modernes ont chacune le leur.
+  Citer l'edition originale est donc l'usage correct.
+- Fisher, R. A. (1930). *The Genetical Theory of Natural Selection*. Oxford: Clarendon Press.
+  Edition de reference : *A Complete Variorum Edition*, Oxford University Press, 1999,
+  ISBN **978-0-19-850440-5**.
+- Wright, S. (1931, 1932). Evolution in Mendelian populations / The roles of mutation,
+  inbreeding, crossbreeding and selection in evolution. *Genetics* 16, 97-159 ; *Proceedings
+  of the Sixth International Congress of Genetics* 1, 356-366. Articles de revue : **pas
+  d'ISBN**, DOI quand il existe.
+- Kimura, M. (1983). *The Neutral Theory of Molecular Evolution*. Cambridge University Press,
+  broche, ISBN **978-0-521-31793-1**.
+- Falconer, D. S. & Mackay, T. F. C. (1996). *Introduction to Quantitative Genetics*, 4e
+  edition. Longman, ISBN **978-0-582-24302-6**.
+- Hartl, D. L. & Clark, A. G. (2007). *Principles of Population Genetics*, 4e edition.
+  Sinauer, ISBN **978-0-87893-308-2** (livre) ; edition numerique chez Oxford University
+  Press, ISBN 978-0-19-777873-9.
+- Nowak, M. A. (2006). *Evolutionary Dynamics: Exploring the Equations of Life*. Harvard
+  University Press, ISBN **978-0-674-02338-3**.
 
-Deux recherches de verification ont ete refusees par le fournisseur (limite de debit) et
-sont inscrites au registre `docs/technical/research-ledger.json` avec leur cible : elles se
-reprennent, elles ne se declarent pas faites.
+Sources verifiees le 2026-11-27 : Pearson (`9780582243026`), Cambridge University Press
+(`9780521317931`), Oxford University Press (`9780198504405`), Sinauer/VitalSource
+(`9780878933082`), Harvard University Press (`9780674023383`).
+
+Les deux entrees du registre `docs/technical/research-ledger.json` liees a ce document sont
+**resolues** : le corpus de videos (28 transcriptions) et l'ISBN de Kimura (978-0-521-31793-1).
+Le quota du fournisseur s'etait epuise le 2026-11-26 ; il a ete repris le 2026-11-27 par des
+requetes espacees, et chaque ISBN porte la source qui l'atteste.

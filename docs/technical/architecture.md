@@ -580,6 +580,24 @@ période). Le budget d'une image est tenu ; l'animation est donc ajoutée, avec 
 Le mouvement et les yeux sont des **fonctions pures** (`charts/motion.ts`, 5 tests) : oscillation
 bornée, retour au point de départ après une période, yeux symétriques et contenus dans le disque.
 
+### 8.21 Le taux de substitution neutre ne s'applique pas à ce modèle (R-04)
+
+`docs/technical/verification-substitutions.md` porte la mesure et sa conclusion. Résumé : le
+résultat classique `k = μ` suppose des mutations **irréversibles** (ou des sites infinis), où une
+fixation est **absorbante**. Le modèle du moteur est à **deux allèles réversibles** : un locus
+fixé reçoit une mutation de retour, retombe en polymorphisme, puis se re-fixe.
+
+Mesuré : à `2Nμ = 0,2`, **637** événements de fixation là où la théorie en attendrait 32 ; à
+`2Nμ = 0,8`, **1** au lieu de 48. Les deux chiffres encadrent `2Nμ ≈ 1` et disent la même chose :
+ces « fixations » ne sont pas des substitutions.
+
+Ce n'est **pas un défaut du moteur**, c'est une propriété du modèle. Ce qu'il faudrait : un modèle
+à **sites infinis** (chaque mutation crée un allèle nouveau), donc un changement de représentation
+du génome. Ce n'est pas fait, et c'est déclaré.
+
+Un test protège la conclusion : il vérifie qu'un locus fixé **redevient polymorphe** sous
+mutation. Si les sites infinis arrivaient un jour, ce test deviendrait faux — comportement voulu.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la
