@@ -121,7 +121,7 @@
 | R-02 | Resoudre l'entree du registre sur le corpus de videos | | `docs/technical/research-ledger.json` (resolue le 2026-11-27) | ✅ |
 | R-03 | Completer les ISBN des ouvrages cites | | `evolution-modeles.md` section 13 : 4 ISBN verifies (Kimura 978-0-521-31793-1, Falconer 978-0-582-24302-6, Hartl 978-0-87893-308-2, Nowak 978-0-674-02338-3, Fisher variorum 978-0-19-850440-5) ; Darwin et Wright cites sans ISBN (l'ISBN n'existait pas) | ✅ |
 | R-04 | Verifier le taux de substitution neutre sur une longue execution | | `docs/technical/verification-substitutions.md` + `tests/substitutions.test.ts` ; resultat NEGATIF documente : le modele a deux alleles reversibles n'a pas de fixation absorbante | ✅ |
-| R-05 | Revue de litterature sur les mecanismes de speciation | **attente** : depend de la decision P4-06 | - | ☐ |
+| R-05 | Revue de litterature sur les mecanismes de speciation | | `docs/technical/speciation-literature.md` ; 7 references avec DOI, dont Presgraves 2010 (page ouverte) ; limites declarees (sterilite, renforcement, inversion) | ✅ |
 | R-06 | Deux videos du corpus sans piste ni description (`oiRWFP8rvIU`, `vYqLXlkG2i0`) | | **diagnostic corrige** : les deux sont publiques, sans sous-titres et sans parole (whisper ne rend que 4 et 8 caracteres) ; fiches marquees « accessible, sans parole » | ✅ |
 
 ## V - Validation scientifique

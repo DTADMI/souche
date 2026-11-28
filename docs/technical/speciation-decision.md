@@ -46,6 +46,12 @@ I = 0 : les hybrides ne paient rien, il n'y a pas d'isolement. I proche de 1 : l
 sont presque inviables. L'échantillonnage utilise une graine fixe, donc le résultat est
 reproductible et comparable entre deux exécutions.
 
+La position de ce choix dans la littérature est vérifiée dans
+`docs/technical/speciation-literature.md` (7 références avec DOI, page de revue ouverte). Ce qui
+en ressort pour le produit : l'isolement mesuré ici est **post-zygotique**, et la **stérilité
+hybride** n'est pas modélisée (le moteur n'a pas de fertilité par individu). C'est une limite
+déclarée, pas un oubli.
+
 ## Ce que la décision écarte, et pourquoi
 
 - **Suppression de recombinaison (inversion)** : demanderait la liaison génétique (P4-01),

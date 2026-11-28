@@ -598,6 +598,15 @@ du génome. Ce n'est pas fait, et c'est déclaré.
 Un test protège la conclusion : il vérifie qu'un locus fixé **redevient polymorphe** sous
 mutation. Si les sites infinis arrivaient un jour, ce test deviendrait faux — comportement voulu.
 
+### 8.22 Revue de littérature sur la spéciation (R-05)
+
+`docs/technical/speciation-literature.md` replace la décision P4-06 dans la littérature : cadre
+Dobzhansky-Muller (Dobzhansky 1937, Muller 1942, revue Presgraves 2010, DOI 10.1038/nrg2718),
+spéciation écologique (Schluter & Conte 2009), accumulation d'incompatibilités (Orr & Turelli
+2001), et la combinaison des deux (Dettman et al. 2007). Trois limites sont énoncées : la part
+relative des deux isolements n'est pas établie, la **stérilité hybride** n'est pas modélisée, et
+le **renforcement** non plus.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la
