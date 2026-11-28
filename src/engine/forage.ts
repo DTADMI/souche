@@ -1,3 +1,4 @@
+import { brainDecide, createBrain, crossoverBrains, mutateBrain, type Brain } from "./brain";
 import { CHART_COLORS, scatterOf, type ChartSpec } from "./charts";
 import { LIMITS } from "./limits";
 import { createRng, type Rng } from "./rng";
@@ -55,6 +56,14 @@ export interface ForageConfig {
   carrionDelay?: number;
   /** Part perdue par jour pendant l'attente. */
   carrionDecay?: number;
+  /**
+   * Cerveau : nombre d'unites cachees. Absent = pas de cerveau, donc pas de decision
+   * d'effort. Quand il est present, chaque creature decide d'un effort (0,5 / 1 / 1,6 fois sa
+   * vitesse) a partir de trois perceptions (voir docs/technical/brain-decision.md).
+   */
+  brainHidden?: number;
+  /** Ecart-type de mutation des poids a la reproduction. */
+  brainMutation?: number;
   /** Energie apportee par une piece. */
   foodEnergy: number;
   /** Cout d'un deplacement a vitesse 1, taille 1. */
@@ -76,7 +85,13 @@ export interface Forager {
   size: number;
   sense: number;
   energy: number;
+  /** Cerveau heredite : present seulement si `brainHidden` est declare. */
+  brain?: Brain;
 }
+
+/** Niveaux d'effort : le cerveau choisit l'un des trois. */
+export const EFFORT_LEVELS = [0.5, 1, 1.6] as const;
+const BRAIN_INPUTS = 3;
 
 export interface ForageDay {
   day: number;
@@ -86,6 +101,8 @@ export interface ForageDay {
   /** Nourriture disponible ce jour-la, saisons et cadavres compris. */
   foodAvailable: number;
   foodLeft: number;
+  /** Effort moyen decide par les cerveaux (0 sans cerveau). */
+  meanEffort: number;
   meanSpeed: number;
   meanSize: number;
   meanSense: number;
@@ -137,6 +154,14 @@ export function validateForageConfig(config: ForageConfig): string[] {
     "delai de decomposition : entier positif ou nul"
   );
   check(carrionDecay >= 0 && carrionDecay < 1, "decomposition : part perdue de 0 a 0.99");
+  check(
+    config.brainHidden === undefined || (Number.isInteger(config.brainHidden) && config.brainHidden >= 1 && config.brainHidden <= 32),
+    "cerveau : couche cachee de 1 a 32 unites"
+  );
+  check(
+    config.brainMutation === undefined || (config.brainMutation > 0 && config.brainMutation <= 1),
+    "mutation du cerveau : de 0 (exclu) a 1"
+  );
   check(config.foodEnergy > 0, "energie par nourriture : strictement positive");
   check(config.moveCost >= 0, "cout de deplacement : positif ou nul");
   check(config.halfSaturation > 0, "demi-saturation : strictement positive");
@@ -154,11 +179,18 @@ function clampTrait(value: number): number {
   return Math.min(TRAIT_MAX, Math.max(TRAIT_MIN, value));
 }
 
-function spawn(config: ForageConfig, rng: Rng, id: number, from?: Forager): Forager {
+function spawn(config: ForageConfig, rng: Rng, id: number, from?: Forager, other?: Forager): Forager {
   const mutate = (value: number): number =>
     config.mutationSigma > 0 ? clampTrait(value + rng.normal() * config.mutationSigma) : clampTrait(value);
+  const brain =
+    config.brainHidden === undefined
+      ? undefined
+      : from?.brain
+        ? crossoverBrains(from.brain, other?.brain ?? from.brain, rng)
+        : createBrain({ inputs: BRAIN_INPUTS, hidden: config.brainHidden, outputs: EFFORT_LEVELS.length }, rng, 0.5);
   return {
     id,
+    ...(brain ? { brain: mutateBrain(brain, config.brainMutation ?? 0.05, rng) } : {}),
     speed: from ? mutate(from.speed) : clampTrait(config.initialTraitMean + (rng.next() - 0.5) * 0.2),
     size: from ? mutate(from.size) : clampTrait(config.initialTraitMean + (rng.next() - 0.5) * 0.2),
     sense: from ? mutate(from.sense) : clampTrait(config.initialTraitMean + (rng.next() - 0.5) * 0.2),
@@ -198,6 +230,7 @@ function summarize(state: ForageState, births: number, deaths: number): ForageDa
     deaths,
     foodAvailable: 0,
     foodLeft: 0,
+    meanEffort: 0,
     meanSpeed: average((forager) => forager.speed),
     meanSize: average((forager) => forager.size),
     meanSense: average((forager) => forager.sense),
@@ -258,13 +291,37 @@ export function stepForage(state: ForageState): ForageState {
     }
   }
 
+  let effortSum = 0;
   for (const forager of order) {
-    const found = food > 0 ? Math.min(food, (food / (food + config.halfSaturation)) * Math.max(1, forager.sense)) : 0;
+    /**
+     * L'effort multiplie DEUX choses : la recherche et le cout.
+     *
+     * POURQUOI LES DEUX, ET PAS SEULEMENT LE COUT
+     * Si l'effort ne multipliait que le cout, la selection pousserait toujours vers le
+     * minimum et le cerveau n'aurait rien a decider. C'est l'arbitrage (chercher plus coute
+     * plus, mais rapporte plus) qui fait du cerveau un objet de selection.
+     */
+    const reserve = config.initialEnergy * Math.max(1, forager.size);
+    const effort =
+      forager.brain === undefined
+        ? 1
+        : EFFORT_LEVELS[
+            brainDecide(forager.brain, [
+              Math.max(0, Math.min(1, forager.energy / reserve)),
+              food / (food + config.halfSaturation),
+              forager.size / Math.max(0.1, config.initialTraitMean),
+            ])
+          ] ?? 1;
+    effortSum += effort;
+
+    const found =
+      food > 0
+        ? Math.min(food, (food / (food + config.halfSaturation)) * Math.max(1, forager.sense) * effort)
+        : 0;
     const eaten = Math.min(food, Math.round(found));
     food -= eaten;
 
-    const cost = config.moveCost * forager.speed ** 2 * forager.size;
-    const reserve = config.initialEnergy * Math.max(1, forager.size);
+    const cost = config.moveCost * (forager.speed * effort) ** 2 * forager.size;
     const energy = Math.min(reserve, config.initialEnergy + eaten * config.foodEnergy - cost);
 
     // Aucune nourriture ce jour-la : la creature meurt, meme si elle avait mange hier.
@@ -284,7 +341,10 @@ export function stepForage(state: ForageState): ForageState {
 
     survivors.push({ ...forager, energy });
     if (eaten >= 2) {
-      born.push(spawn(config, rng, nextId, forager));
+      // Un second parent est tire dans la generation : c'est lui qui rend l'heritage du
+      // cerveau sexue (croisement par neurone) plutot qu'une copie avec mutation.
+      const mate = order[rng.int(order.length)];
+      born.push(spawn(config, rng, nextId, forager, mate));
       nextId += 1;
       births += 1;
     }
@@ -301,7 +361,15 @@ export function stepForage(state: ForageState): ForageState {
   return {
     ...nextState,
     // foodLeft : ce qui reste de la nourriture deposee et des cadavres disponibles.
-    history: [...state.history, { ...summary, foodAvailable: availableToday, foodLeft: food }],
+    history: [
+      ...state.history,
+      {
+        ...summary,
+        foodAvailable: availableToday,
+        foodLeft: food,
+        meanEffort: order.length === 0 ? 0 : effortSum / order.length,
+      },
+    ],
   };
 }
 
@@ -350,6 +418,25 @@ export function forageCharts(state: ForageState): ChartSpec[] {
       ],
       note: "Chaque trait a un cout : une moyenne qui monte n'est pas un progres, c'est un compromis qui a change.",
     },
+    ...(state.config.brainHidden === undefined
+      ? []
+      : [
+          {
+            id: "brain-effort",
+            kind: "line" as const,
+            title: "Effort moyen decide",
+            xLabel: "jour",
+            yLabel: "effort",
+            series: [
+              {
+                label: "effort moyen",
+                color: CHART_COLORS.observed,
+                points: history.map((day) => ({ x: day.day, y: day.meanEffort })),
+              },
+            ],
+            note: "L'effort multiplie la recherche ET le cout : une moyenne qui monte n'est pas un progres, c'est un arbitrage que la selection a tranche.",
+          },
+        ]),
     scatterOf(
       "trait-space",
       "Espace des traits (vitesse et perception)",

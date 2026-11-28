@@ -420,6 +420,22 @@ Il n'est **pas encore branché** au module de jeux : brancher demande de défini
 (ce que la créature perçoit) et les sorties (ce qu'elle fait), ce qui est une décision de
 modèle, pas un raccordement. La tâche reste donc ouverte, avec ce composant comme base.
 
+### 8.12 Le cerveau est branché (P4-17 clos)
+
+La décision est écrite dans `docs/technical/brain-decision.md` : le cerveau est branché dans
+**`forage`** (un monde avec ressource, coût et énergie), avec **trois entrées** (réserve
+d'énergie relative, richesse du milieu, taille relative) et **trois sorties** (effort 0,5 /
+1,0 / 1,6). L'effort multiplie **la recherche et le coût** : s'il ne multipliait que le coût,
+la sélection pousserait toujours vers le minimum et le cerveau n'aurait rien à décider.
+
+**Ce que la mesure a montré** (250 jours, 120 créatures, 4 unités cachées) : l'effort moyen
+monte de ~1,05 à **1,40 – 1,59** dans les quatre environnements testés (riche, base, rare,
+coût élevé). Deux corrections à la prédiction : l'effort monte **même quand la ressource est
+rare** (ne rien trouver tue : l'effort est une assurance), et l'optimum est **presque le même
+partout** dans la plage de coûts permise. Un coût capable de faire baisser l'effort
+demanderait une plage de paramètres que le module n'accepte pas encore : c'est déclaré comme
+limite, pas contourné.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

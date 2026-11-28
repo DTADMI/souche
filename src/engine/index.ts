@@ -73,6 +73,7 @@ export {
   type StrategySpec,
 } from "./game";
 export {
+  EFFORT_LEVELS,
   createForage,
   foodAvailableOn,
   forageCharts,

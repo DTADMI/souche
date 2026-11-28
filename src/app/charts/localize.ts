@@ -87,6 +87,9 @@ const AXIS_KEYS: Record<string, string> = {
   effectif: "effectif",
   proies: "prey",
   predateurs: "predators",
+  "distance (locus)": "distance",
+  "correlation de dosage": "dosage",
+  effort: "effort",
 };
 
 function axisKeyOf(label: string): string {
