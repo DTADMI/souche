@@ -18,6 +18,7 @@ export { epistasisWeight, mateWeight, optimumAt, optimumFor, viabilityWeight } f
 export { isolationIndex, type IsolationReport } from "./isolation";
 export { computeStats, expectedHeterozygosity, fixationCount, fst, linkageDisequilibrium, observedHeterozygosity } from "./stats";
 export { createSimulation, pickMigratingDeme, run, stateDigest, stepGeneration, type StepOptions } from "./simulation";
+export { runMoran, stepGenerationMoran, type MoranOptions } from "./moran";
 export { validateConfig, type ValidationResult } from "./validate";
 export { parseConfigJson, serializeConfig, type ConfigImport } from "./config-io";
 export { createDefaultFitnessCache, createFitnessCache, type FitnessCache } from "./fitness-cache";

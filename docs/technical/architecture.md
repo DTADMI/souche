@@ -547,6 +547,19 @@ foyer, et elle **diminue** quand l'onde remplit l'espace (48 puis 35) — les ca
 guérissent, il ne reste que le front. Le bon indicateur est la distance **maximale**, qui ne
 peut que croître ; c'est ce que le test vérifie maintenant, et la raison est écrite dedans.
 
+### 8.19 Vérification théorique : Wright-Fisher contre Moran (V-03)
+
+`moran.ts` ajoute le processus de Moran (un mort, un né par événement, N événements par
+génération, sans recombinaison) et `docs/technical/verification-moran.md` porte la mesure :
+**Var(Δp) Moran / Var(Δp) Wright-Fisher = 2,09** sur 150 réplicats, contre 2 attendu — donc
+`Ne(Moran) = N/2` est mesuré, pas récité. Le module est pédagogique : le moteur principal reste
+Wright-Fisher.
+
+**Défaut trouvé par le test** : le premier jet du pas Moran avançait la génération sans écrire
+de statistique, donc la fréquence relue restait celle du départ et la variance valait **0** — le
+rapport 2 ne pouvait pas apparaître. C'est le type de défaut qu'un test de forme attrape et
+qu'une relecture laisse passer.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la
