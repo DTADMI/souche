@@ -2,7 +2,7 @@
 
 > **Owner** : Nebula Forge Digital Studio
 > **Derniere mise a jour** : 2026-11-27
-> **Statut** : corpus **traite** (28 transcriptions lues, 7 descriptions, 2 indisponibles).
+> **Statut** : corpus **traite** (28 transcriptions lues, 7 descriptions, 2 clips visuels sans parole).
 
 ## 1. Methode, et la correction d'une erreur de methode
 
@@ -16,8 +16,16 @@ C'etait faux, et la correction est un outil, pas une intention :
 | `scripts/nf-youtube-corpus.mjs` | traite une liste : metadonnees, transcription, fiche compacte, index ; **resumable** (`--index-only`) |
 
 Resultat sur les 37 liens : **28 transcriptions**, 7 descriptions publiques (aucune piste de
-sous-titres), 2 indisponibles (`oiRWFP8rvIU`, `vYqLXlkG2i0`), suivies au RAF. L'index genere
-est `docs/reference/youtube-corpus.md` ; les transcriptions completes restent hors depot.
+sous-titres), et **2 clips accessibles mais sans parole** (`oiRWFP8rvIU`, `vYqLXlkG2i0`).
+L'index genere est `docs/reference/youtube-corpus.md` ; les transcriptions completes restent
+hors depot.
+
+**Correction du 2026-11-27** : ces deux clips avaient ete notes « indisponibles ». C'etait
+faux. `yt-dlp` rend leur titre, leur chaine et leur duree, et whisper ne trouve que 4 et 8
+caracteres de parole sur 51 s et 264 s : ce sont des **clips visuels**, sans narration. Le
+diagnostic exact est « accessible, sans parole », et il change ce qu'on peut en attendre : on
+ne peut pas citer un contenu parle qui n'existe pas, mais on peut dire ce que la video
+**montre** (un troupeau, une vie numerique) sans inventer de commentaire.
 
 ## 2. Ce qu'est ce corpus
 
@@ -81,4 +89,5 @@ Deux consequences de methode, deja tenues par le code :
   references savantes du produit sont dans `evolution-modeles.md`.
 - **Aucune mesure de performance** : les videos ne disent pas combien d'agents elles
   simulent. Nos plafonds viennent de nos mesures (`limits.ts`).
-- **Rien sur les deux videos indisponibles** : elles restent listees, sans contenu suppose.
+- **Rien sur les deux clips sans parole** : ils restent listes, sans contenu parle suppose ;
+  seul leur sujet visuel est decrit par leur titre et leur miniatures.

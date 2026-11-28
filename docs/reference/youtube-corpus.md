@@ -20,12 +20,15 @@ d'un corpus est **resumable**, une passe interrompue ne perd rien et ne retelech
 | --- | --- |
 | Videos listees | 37 (+1 doublon ecarte, +1 traitee a part) |
 | Transcriptions extraites | 28 |
-| Descriptions seules (aucune piste de sous-titres) | 7 |
-| Indisponibles (ni sous-titres ni description) | 2 |
+| Description seule (aucune piste de sous-titres) | 7 |
+| **Accessibles mais sans parole** (`oiRWFP8rvIU`, `vYqLXlkG2i0`) | **2** |
 
-Les deux indisponibles sont `oiRWFP8rvIU` et `vYqLXlkG2i0` : `yt-dlp` ne rend ni piste ni
-description, ce qui correspond a une video retiree, privee ou bloquee par region. Elles
-sont suivies dans le RAF (tache `R-05`) plutot que declarees impossibles.
+**Correction du 2026-11-27** : les deux videos declarees « indisponibles » sont en fait
+**publiques**. `yt-dlp` rend leur titre, leur chaine et leur duree ; ce qu'elles n'ont pas, ce
+sont des **sous-titres** et du **texte parle** : whisper (modele local) ne rend que 4 et 8
+caracteres pour 51 s et 264 s, c'est-a-dire du silence ou de la musique. Ces deux fiches sont
+des **clips visuels**, sans narration a transcrire. La case « indisponible » etait fausse : le
+bon diagnostic est « accessible, sans parole ».
 
 ---
 
@@ -62,13 +65,13 @@ Genere le 2026-11-27 par `scripts/nf-youtube-corpus.mjs`.
 | 25 | iLX_r_WPrIw | Simulating the Evolution of Sacrificing for Family | 20:49 | 1 | this video is about genes that gamble the basic idea of natural selection is that if a gene does an above average job at helping its host creatures survive and reproduce it'll tend to become more common as creatures comp | 1 , 6 , 7 , 6, 100 percent, 30 , 50 , 75 , 0.75  | selection, fitness, gene, allele, population, predator, simulation, probability, random, competition | texte extrait |
 | 26 | kNWb7e8FZDo | Is Digestion necessary for the Evolution of Predation? / Digital Life | 19:30 | 1 | digestion may seem like a pretty boring subject after all we barely even think about this process that permeates all life but as i have recently discovered digestion is an incredibly complex dynamic that plays a far grea |  | gene, predator, prey, ecosystem, species, evolution, simulation | texte extrait |
 | 27 | klK4_2kjJIs | the Bibites brain tutorial | 20:07 | 2 | all right welcome to the bibbit brain editor guide in the bibbits so first we're going to need to open up your bit byy Library there are three ways of doing this you have the bbby library or bit bit Library I'm probably  | 1, 1 , 2 , 3  | simulation | texte extrait |
-| 28 | oiRWFP8rvIU | The Great Wildebeest Herd (The Bibites) | 51 | 0 |  |  |  | indisponible |
+| 28 | oiRWFP8rvIU | The Great Wildebeest Herd (The Bibites) | 51 | 0 | Just a big herd. |  |  | accessible, sans parole |
 | 29 | qJH4e16i9hE | 20 Hours Of Microscopic Evolution In The Bibites: Digital Life | 27:08 | 0 | The Bibites: Digital Life is very interesting! I believe WRATH will take over and become the new king of the petri dish If this kind of video is right up your alley make sure to support the video with a like/sub so I can |  |  | description seule |
 | 30 | r3AexjOgIl8 | The Bibites - A Digital Life & Evolution Game | 34:18 | 0 | I feel like this one is missing something to it, compared to Species ALRE it's not quite as "fast" even on higher fast-forward settings (probably due to framerate loss) and takes quite a while to actually get your 'bibit |  |  | description seule |
 | 31 | reD0BDqTYpk | The Bibites 0.6.3: Corpses and Seasons - Public Release | 21:21 | 0 | The Bibites project has been busy! We wanted to try out this new "live recorded" video process to share everything that's been going without taking too much time away from all the exciting development work. If you all ap |  |  | description seule |
 | 32 | sEPh6bAQVP0 | What will happen after 100h of evolution?  Study of natural selection in an ecosystem simulator | 26:25 | 1 | the babits is an evolution simulation i've been working on for oh god five years now the simulation has grown a lot from its humble beginnings and i think that the project is way overdue for a showcase of how it works an | 100 , 120 , 7 , 15 , 30 , 20 , 50  | selection, mutation, drift, migration, gene, population, virus, species, evolution, simulation, random | texte extrait |
 | 33 | tCoEYFbDVoI | Simulating the Evolution of Rock, Paper, Scissors | 15:00 | 139 | These blobs compete for food by playing rock, paper, scissors. If you're not familiar with rock, paper, scissors, rock beats scissors, scissors beats paper, and paper beats rock, for some reason. | 80 , 1, 3 , 100%, 0%, 50%, 30 , 800  | mutation, gene, allele, population, evolution, simulation, probability, random | texte extrait |
 | 34 | uRTtlpD_U54 | Simulating Competition and Logistic Growth | 7:12 | 83 | We've seen how creatures that replicate can have their numbers grow exponentially without limit. But in the real world, there are limits. | 10%, 5%, 50 , 0 , 0, 50, 0.001, 001, 0.001 , 1% | selection, mutation, population, evolution, simulation, competition | texte extrait |
-| 35 | vYqLXlkG2i0 | The Bibites: Digital Life | 4:24 | 0 |  |  |  | indisponible |
+| 35 | vYqLXlkG2i0 | The Bibites: Digital Life | 4:24 | 0 | (aucune description) |  |  | accessible, sans parole |
 | 36 | w25D_Lzu9Fg | Why Aren't There Way More Women Than Men? | 19:51 | 213 | A bull called Toy Story fathered around half a million calves in more than 50 countries, and he never met most of their mothers. His semen was frozen and sold in small doses. | 50 , 105 , 100 , 20%, 20 , 80  | mutation, gene, species, evolution, simulation, random | texte extrait |
 | 37 | yhO6jfHPFQU | Simulating alternate voting systems | 14:03 | 163 | Here in the United States and in many other places around the world, there are two dominant political parties and it's not so good. The question is, if everyone hates two-party systems, why are they so common? | 100 , 1 , 10  |  | texte extrait |
