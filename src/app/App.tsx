@@ -9,10 +9,11 @@ import { useI18n } from "./i18n";
 import { ContagionView } from "./views/ContagionView";
 import { CurvesView } from "./views/CurvesView";
 import { DataView } from "./views/DataView";
+import { CreaturesView } from "./views/CreaturesView";
 import { StrategiesView } from "./views/StrategiesView";
 import { SettingsPanel } from "./views/SettingsPanel";
 
-type Tab = "curves" | "data" | "contagion" | "strategies";
+type Tab = "curves" | "data" | "contagion" | "strategies" | "creatures";
 
 /**
  * Coquille de l'application : trois vues, une barre de commandes qui reste visible, et
@@ -27,7 +28,8 @@ export function App() {
   const epidemic = useEpidemic(EPIDEMIC_PRESET);
   const game = useGame();
 
-  const active = tab === "contagion" ? "contagion" : tab === "strategies" ? "strategies" : "evolution";
+  const active =
+    tab === "contagion" ? "contagion" : tab === "strategies" ? "strategies" : tab === "creatures" ? "creatures" : "evolution";
   const running = active === "contagion" ? epidemic.running : active === "strategies" ? game.running : evolution.running;
 
   const toggle = useCallback(() => {
@@ -66,6 +68,7 @@ export function App() {
       else if (event.key === "2") setTab("data");
       else if (event.key === "3") setTab("contagion");
       else if (event.key === "4") setTab("strategies");
+      else if (event.key === "5") setTab("creatures");
       else if (event.key === "Escape") setHelpOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -98,6 +101,7 @@ export function App() {
             { id: "data" as Tab, label: t("tab.data"), key: "2" },
             { id: "contagion" as Tab, label: t("tab.contagion"), key: "3" },
             { id: "strategies" as Tab, label: t("tab.strategies"), key: "4" },
+            { id: "creatures" as Tab, label: t("tab.creatures"), key: "5" },
           ] as const
         ).map((entry) => (
           <button
@@ -140,6 +144,7 @@ export function App() {
         </button>
       </nav>
 
+      {tab === "creatures" ? null : (
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border px-2 py-2"
         style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)" }}>
         <button
@@ -181,6 +186,7 @@ export function App() {
           {t("control.shortcuts")}
         </span>
       </div>
+      )}
 
       {settingsOpen ? (
         <SettingsPanel
@@ -209,6 +215,9 @@ export function App() {
         </section>
         <section id="panel-strategies" aria-labelledby="tab-strategies" hidden={tab !== "strategies"}>
           <StrategiesView game={game} />
+        </section>
+        <section id="panel-creatures" aria-labelledby="tab-creatures" hidden={tab !== "creatures"}>
+          <CreaturesView />
         </section>
       </main>
 

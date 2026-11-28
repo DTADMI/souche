@@ -122,7 +122,11 @@ const fr = {
   "chart.new-infections.note": "Le pic des nouveaux cas precede le pic des infectes : ce sont deux courbes differentes.",
 
   "tab.strategies": "Strategies",
+  "tab.creatures": "Creatures",
   "control.scenario": "Scenario",
+  "control.advance": "Avancer de 5 jours",
+  "control.resetCreatures": "Reinitialiser les creatures",
+  "status.creatures": "{count} creatures",
   "status.alive": "{count} individus",
   "axis.frequency": "frequence",
   "axis.payoff": "gain",
@@ -303,7 +307,11 @@ const en: Record<Key, string> = {
   "chart.new-infections.note": "The peak of new cases precedes the peak of infected: these are two different curves.",
 
   "tab.strategies": "Strategies",
+  "tab.creatures": "Creatures",
   "control.scenario": "Scenario",
+  "control.advance": "Advance 5 days",
+  "control.resetCreatures": "Reset the creatures",
+  "status.creatures": "{count} creatures",
   "status.alive": "{count} individuals",
   "axis.frequency": "frequency",
   "axis.payoff": "payoff",

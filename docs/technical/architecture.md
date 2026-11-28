@@ -500,6 +500,25 @@ le modèle mute **dans les deux sens** alors que la prédiction suppose une muta
 unidirectionnelle. Le test vérifie une bande et deux formes, jamais une égalité : le modèle
 n'est pas l'hypothèse.
 
+### 8.17 Créatures dessinées, et la couleur n'est jamais seule (P7-04, P7-05)
+
+`src/app/charts/blobs.ts` (pur, testé) place les créatures en **anneaux concentriques** — une
+grille laisserait des trous quand la population varie et ferait « sauter » les créatures d'une
+case à l'autre — et leur donne **trois canaux** :
+
+| Canal | Ce qu'il code |
+| --- | --- |
+| taille du disque | le trait `size` |
+| motif (plein, points, rayures) | la perception |
+| remplissage partiel du disque | l'énergie |
+
+La teinte vient en **quatrième**, jamais seule : le dessin se lit en niveaux de gris, et un
+test vérifie que les trois canaux varient effectivement (pas seulement la couleur).
+
+`BlobCanvas` ne fait que tracer : positions, rayons, motifs et remplissages sont calculés par
+la fonction pure. Le nom accessible et la légende sont en HTML — un canvas est muet pour un
+lecteur d'écran.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

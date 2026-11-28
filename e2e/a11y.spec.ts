@@ -24,6 +24,7 @@ const VIEWS = [
   { name: "donnees", label: "Donnees" },
   { name: "contagion", label: "Contagion" },
   { name: "strategies", label: "Strategies" },
+  { name: "creatures", label: "Creatures" },
 ];
 
 for (const view of VIEWS) {
@@ -31,8 +32,9 @@ for (const view of VIEWS) {
     await page.goto("/");
     await ready(page);
     // On clique l'onglet et on verifie qu'il est bien celui qui est audite.
-    await page.getByRole("button", { name: view.label }).click();
-    await expect(page.getByRole("button", { name: view.label })).toHaveAttribute("aria-pressed", "true");
+    // `exact` : sans lui, « Creatures » attrape aussi « Reinitialiser les creatures ».
+    await page.getByRole("button", { name: view.label, exact: true }).click();
+    await expect(page.getByRole("button", { name: view.label, exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.waitForTimeout(300);
 
     const results = await new AxeBuilder({ page })
@@ -63,9 +65,9 @@ test("audit axe du panneau de reglages", async ({ page }) => {
 test("aucun debordement horizontal, ni a 320 px ni sur grand ecran", async ({ page }) => {
   await page.goto("/");
   await ready(page);
-  for (const label of ["Courbes", "Donnees", "Contagion", "Strategies"]) {
-    await page.getByRole("button", { name: label }).click();
-    await expect(page.getByRole("button", { name: label })).toHaveAttribute("aria-pressed", "true");
+  for (const label of ["Courbes", "Donnees", "Contagion", "Strategies", "Creatures"]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.waitForTimeout(300);
     const overflow = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
@@ -89,6 +91,21 @@ test("la vue Strategies montre un cycle qui ne se fixe pas", async ({ page }) =>
   // Trois series = trois strategies : le graphique doit porter les trois courbes.
   const series = await panel.locator("figure").first().locator("ul li").allInnerTexts();
   expect(series.map((label) => label.trim())).toEqual(["pierre", "feuille", "ciseaux"]);
+});
+
+test("la vue Creatures dessine des creatures et se lit sans couleur", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("button", { name: "Creatures", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Creatures", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  const panel = page.locator("#panel-creatures");
+  const canvas = panel.locator("canvas").first();
+  await expect(canvas).toHaveAttribute("aria-label", /creatures/);
+  // Trois canaux annonces dans le texte, donc lisibles sans la toile.
+  await expect(panel).toContainText("motif");
+  await expect(panel).toContainText("remplissage");
+  await expect(panel).toContainText("niveaux de gris");
 });
 
 test("le bouton Lecture fait vraiment avancer la simulation", async ({ page }) => {

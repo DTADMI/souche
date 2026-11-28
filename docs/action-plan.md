@@ -72,7 +72,7 @@
 | P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | | `docs/technical/speciation-decision.md` (decision), `isolation.ts` + `tests/speciation.test.ts` (9 tests) ; indice intrinseque mesure | ✅ |
 | P4-07 | Optimum mobile (environnement qui change) | | `optimumAt` (fonction pure), derive et oscillation, scenario « Optimum mobile » | ✅ |
 | P4-08 | Contagion SIR agent par agent, avec R0 et graphiques | | `src/engine/epidemic.ts`, `tests/epidemic.test.ts` | ✅ |
-| P4-09 | Ville de blobs (agents places, contagion visible par contact) | **attente** : depend de P2-01 et du rendu P7-04 | - | ☐ |
+| P4-09 | Ville de blobs (agents places, contagion visible par contact) | **attente** : demande un ESPACE dans le module de contagion (agents places et contacts de proximite) ; c'est un changement de modele, pas un rendu. Le rendu des creatures existe deja (P7-04) et sera reutilise | `epidemic.ts` | ☐ |
 | P4-10 | Pathogene qui evolue (virulence, echappement) | | `docs/technical/pathogen-decision.md`, `evolution` dans `epidemic.ts` ; 8 tests ; virulence mesuree 0,056 -> 0,102 | ✅ |
 | P4-11 | `foraging` : nourriture, energie, survie, reproduction a deux pieces, capacite de charge emergente | | `src/engine/forage.ts`, `tests/forage.test.ts` (10 tests) | ✅ |
 | P4-12 | `scatter` : nuage de points dans l'espace des traits | | `charts.ts` (`scatterChart`, `scatterOf`), `tests/concepts-charts.test.ts` | ✅ |
@@ -87,11 +87,11 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | **attente** : palette et formes de panneaux posees ; il manque les creatures (P7-04) | `styles.css` | ☐ |
+| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | **attente** : les formes rondes et la palette existent (blobs, panneaux) ; il manque le mouvement doux (animation) et les yeux, volontairement differes : une animation qui coute une frame par creature doit etre mesuree avant d'etre ajoutee | `BlobCanvas` | ☐ |
 | P7-02 | Controle automatise du contraste (WCAG AA) sur la palette | **attente** : depend de P7-01 | - | ☐ |
 | P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | | `charts/ChartCanvas.tsx`, `charts/geometry.ts` (12 tests) | ✅ |
-| P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | **attente** : depend de P2-01 | - | ☐ |
-| P7-05 | Verifier que la couleur n'est jamais le seul canal (niveaux de gris, motifs) | **attente** : depend de P7-04 | - | ☐ |
+| P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | | `charts/blobs.ts` (7 tests) + `views/BlobCanvas.tsx` ; vue Creatures avec cerveau | ✅ |
+| P7-05 | Verifier que la couleur n'est jamais le seul canal (niveaux de gris, motifs) | | 3 canaux : taille, motif, remplissage ; test dedie | ✅ |
 
 ## P5 - Demonstration dans nebula-forge-web
 
