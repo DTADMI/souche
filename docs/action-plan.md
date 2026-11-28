@@ -101,6 +101,7 @@
 | P5-02 | Garde de derive source/copie | | `nebula-forge-web/scripts/check-souche-drift.mjs` (autotest 5/5, hook pre-commit) ; deux derives attrapees, pas une | ✅ |
 | P5-03 | Onglet `/souche` : un mecanisme par onglet, quatre presets | | `app/souche`, `components/souche` ; trois mecanismes, 25 verifications navigateur | ✅ |
 | P5-04 | Budget de demonstration : 16 ms par image, 2000 individus au plus | | mesure 1,6 ms a 2000 individus (`scripts/measure-perf.mjs`) ; la demonstration reste sous 300 individus | ✅ |
+| P5-05 | Onglet « ecologie » (proies et predateurs, portrait de phase) et scenarios recents exposes | | `nebula-forge-web/components/souche/simulator-panel.tsx` ; 35 verifications navigateur | ✅ |
 
 ## P6 - Qualite et exploitation
 
