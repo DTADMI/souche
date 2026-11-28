@@ -102,3 +102,34 @@ export function describeBlobs(creatures: BlobInput[]): { sizes: number; patterns
   }
   return { sizes: sizes.size, patterns: patterns.size, fills: fills.size };
 }
+
+/**
+ * Positions sur la grille du module de contagion.
+ *
+ * POURQUOI CETTE FONCTION EXISTE
+ * Dans la contagion, la position n'est pas un decor : elle determine qui rencontre qui. Le
+ * dessin doit donc utiliser la MEME grille que le modele, sinon la carte montrerait une onde
+ * qui ne correspond a aucune transmission.
+ */
+export function layoutGrid(count: number, box: Box): Array<{ x: number; y: number }> {
+  if (count <= 0) return [];
+  const columns = Math.max(1, Math.ceil(Math.sqrt(count)));
+  const rows = Math.ceil(count / columns);
+  const cellWidth = (box.width - box.padding * 2) / columns;
+  const cellHeight = (box.height - box.padding * 2) / rows;
+  const positions: Array<{ x: number; y: number }> = [];
+  for (let index = 0; index < count; index += 1) {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    positions.push({
+      x: box.padding + (column + 0.5) * cellWidth,
+      y: box.padding + (row + 0.5) * cellHeight,
+    });
+  }
+  return positions;
+}
+
+/** Colonnes de la grille, exportees pour que le modele et le dessin partagent la meme. */
+export function gridColumns(count: number): number {
+  return Math.max(1, Math.ceil(Math.sqrt(count)));
+}

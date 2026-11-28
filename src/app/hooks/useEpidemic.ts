@@ -10,6 +10,9 @@ export const EPIDEMIC_PRESET: EpidemicConfig = {
   contactsPerDay: 6,
   transmission: 0.1,
   infectiousDays: 7,
+  // Espace : la contagion avance de proche en proche. Mesure : pic 368 au jour 55 avec
+  // voisinage 1, contre 1206 au jour 10 en melange global.
+  space: { neighbourhood: 1 },
   days: 365,
 };
 

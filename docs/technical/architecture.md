@@ -519,6 +519,34 @@ test vérifie que les trois canaux varient effectivement (pas seulement la coule
 la fonction pure. Le nom accessible et la légende sont en HTML — un canvas est muet pour un
 lecteur d'écran.
 
+### 8.18 Contagion dans l'espace (P4-09)
+
+`space: { neighbourhood }` (facultatif) place les hôtes sur une **grille carrée** et borne les
+rencontres au voisinage : chaque infecté tire ses contacts parmi ses voisins, pas parmi toute
+la population. Sans le champ, le mélange reste global — le comportement d'avant.
+
+Pourquoi une grille régulière et pas des positions continues : le module ne modélise pas de
+déplacement, une position continue n'ajouterait qu'un tirage de plus, alors que la grille
+produit ce qu'on veut mesurer (une onde de proche en proche) et rend la distance lisible en
+cases.
+
+**Mesuré** (1600 hôtes, 1 infecté au départ, 6 contacts/jour, transmission 0,25) :
+
+| Régime | Pic d'infectés | Jour du pic | Durée |
+| --- | --- | --- | --- |
+| mélange global | **1206** | **10** | 84 j |
+| voisinage 3 | 664 | 27 | 118 j |
+| voisinage 1 | **368** | **55** | 129 j |
+
+La structure spatiale **aplatit** la courbe et la retarde : c'est le résultat classique, et il
+est visible à l'œil dans la carte (`views/EpidemicMap.tsx`), qui utilise **la même grille** que
+le modèle — sinon la carte montrerait une onde qui ne correspond à aucune transmission.
+
+Défaut corrigé en chemin : le premier test mesurait la distance **moyenne** des infectés au
+foyer, et elle **diminue** quand l'onde remplit l'espace (48 puis 35) — les cas anciens
+guérissent, il ne reste que le front. Le bon indicateur est la distance **maximale**, qui ne
+peut que croître ; c'est ce que le test vérifie maintenant, et la raison est écrite dedans.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

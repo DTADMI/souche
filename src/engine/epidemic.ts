@@ -44,6 +44,16 @@ export interface EpidemicConfig {
    * Absent = pathogene a transmission fixe (comportement precedent).
    */
   evolution?: PathogenEvolution;
+  /**
+   * Espace : les hotes sont places sur une grille et ne rencontrent que leur voisinage.
+   * Absent = melange global (comportement precedent).
+   */
+  space?: EpidemicSpace;
+}
+
+export interface EpidemicSpace {
+  /** Rayon de voisinage, en cases (1 = les 8 cases autour). */
+  neighbourhood: number;
 }
 
 export interface PathogenEvolution {
@@ -76,6 +86,8 @@ export interface EpidemicState {
   health: Uint8Array;
   /** Souche portee par chaque hote infecte (0 = sain ou gueri). */
   strains: Float32Array;
+  /** Voisins de chaque hote (index), quand un espace est declare. */
+  neighbours?: number[][];
   history: EpidemicDay[];
 }
 
@@ -133,6 +145,11 @@ function validate(config: EpidemicConfig): void {
     if (!(halfSaturation > 0 && halfSaturation <= 5)) problems.push("demi-saturation : de 0 (exclu) a 5");
     if (!(mutationSigma >= 0 && mutationSigma <= 0.5)) problems.push("mutation de virulence : de 0 a 0.5");
   }
+  if (config.space) {
+    if (!Number.isInteger(config.space.neighbourhood) || config.space.neighbourhood < 1 || config.space.neighbourhood > 20) {
+      problems.push("voisinage : entier de 1 a 20 cases");
+    }
+  }
   if (!Number.isInteger(config.days) || config.days < 1 || config.days > LIMITS["generations.max"].value) {
     problems.push(`days : entier de 1 a ${LIMITS["generations.max"].value}`);
   }
@@ -160,8 +177,47 @@ export function createEpidemic(config: EpidemicConfig): EpidemicState {
       if (health[index] === HEALTH_INFECTED) strains[index] = config.evolution.initialVirulence;
     }
   }
-  const state: EpidemicState = { config, rng, day: 0, health, strains, history: [] };
+  const state: EpidemicState = {
+    config,
+    rng,
+    day: 0,
+    health,
+    strains,
+    ...(config.space ? { neighbours: buildNeighbourhood(config.population, config.space.neighbourhood) } : {}),
+    history: [],
+  };
   return { ...state, history: [countDay(state, 0)] };
+}
+
+/**
+ * Voisinage de chaque case, sur une grille carree.
+ *
+ * POURQUOI UNE GRILLE REGULIERE ET PAS DES POSITIONS CONTINUES
+ * Le module ne modelise pas de deplacement : une position continue n'apporterait qu'un tirage
+ * de plus. La grille suffit a produire ce qu'on veut mesurer, une onde de proche en proche, et
+ * elle rend la distance lisible (en cases, pas en unites arbitraires).
+ */
+function buildNeighbourhood(population: number, radius: number): number[][] {
+  const columns = Math.max(1, Math.ceil(Math.sqrt(population)));
+  const rows = Math.ceil(population / columns);
+  const neighbours: number[][] = [];
+  for (let index = 0; index < population; index += 1) {
+    const x = index % columns;
+    const y = Math.floor(index / columns);
+    const list: number[] = [];
+    for (let dy = -radius; dy <= radius; dy += 1) {
+      for (let dx = -radius; dx <= radius; dx += 1) {
+        if (dx === 0 && dy === 0) continue;
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= columns || ny >= rows) continue;
+        const other = ny * columns + nx;
+        if (other < population) list.push(other);
+      }
+    }
+    neighbours.push(list);
+  }
+  return neighbours;
 }
 
 export function stepEpidemic(state: EpidemicState): EpidemicState {
@@ -181,8 +237,12 @@ export function stepEpidemic(state: EpidemicState): EpidemicState {
     // Sans evolution, la transmission est celle de la configuration ; avec, elle depend de
     // la souche : c'est le compromis qui fait l'objet de la selection.
     const transmission = evolution ? transmissionOf(strain, evolution) : config.transmission;
+    const nearby = state.neighbours?.[source];
     for (let contact = 0; contact < config.contactsPerDay; contact += 1) {
-      const target = rng.int(config.population);
+      // Avec un espace, la rencontre est locale : c'est ce qui produit une onde. Sans
+      // espace, elle est globale : c'est ce qui produit le melange parfait des equations SIR.
+      const target =
+        nearby && nearby.length > 0 ? (nearby[rng.int(nearby.length)] ?? rng.int(config.population)) : rng.int(config.population);
       if (target === source) continue;
       if (health[target] !== HEALTH_SUSCEPTIBLE) continue;
       if (rng.next() < transmission) {

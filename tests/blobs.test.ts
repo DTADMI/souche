@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeBlobs, layoutBlobs } from "../src/app/charts/blobs";
+import { describeBlobs, gridColumns, layoutBlobs, layoutGrid } from "../src/app/charts/blobs";
 import type { BlobInput } from "../src/app/charts/blobs";
 
 const box = { width: 400, height: 300, padding: 20 };
@@ -62,6 +62,22 @@ describe("mise en page des creatures", () => {
     const summary = describeBlobs(creatures);
     expect(summary.patterns).toBeGreaterThanOrEqual(2);
     expect(summary.fills).toBe(3);
+  });
+
+  it("place la contagion sur la meme grille que le modele", () => {
+    const positions = layoutGrid(100, box);
+    expect(positions).toHaveLength(100);
+    expect(gridColumns(100)).toBe(10);
+    for (const position of positions) {
+      expect(position.x).toBeGreaterThanOrEqual(0);
+      expect(position.x).toBeLessThanOrEqual(box.width);
+      expect(position.y).toBeGreaterThanOrEqual(0);
+      expect(position.y).toBeLessThanOrEqual(box.height);
+    }
+    // Deux hotes voisins sur la grille sont voisins dans la carte.
+    const columns = gridColumns(100);
+    expect(positions[1]!.y).toBeCloseTo(positions[0]!.y, 6);
+    expect(positions[columns]!.x).toBeCloseTo(positions[0]!.x, 6);
   });
 
   it("borne le remplissage entre 0 et 1", () => {

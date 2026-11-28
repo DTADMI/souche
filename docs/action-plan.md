@@ -72,7 +72,7 @@
 | P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | | `docs/technical/speciation-decision.md` (decision), `isolation.ts` + `tests/speciation.test.ts` (9 tests) ; indice intrinseque mesure | ✅ |
 | P4-07 | Optimum mobile (environnement qui change) | | `optimumAt` (fonction pure), derive et oscillation, scenario « Optimum mobile » | ✅ |
 | P4-08 | Contagion SIR agent par agent, avec R0 et graphiques | | `src/engine/epidemic.ts`, `tests/epidemic.test.ts` | ✅ |
-| P4-09 | Ville de blobs (agents places, contagion visible par contact) | **attente** : demande un ESPACE dans le module de contagion (agents places et contacts de proximite) ; c'est un changement de modele, pas un rendu. Le rendu des creatures existe deja (P7-04) et sera reutilise | `epidemic.ts` | ☐ |
+| P4-09 | Ville de blobs (agents places, contagion visible par contact) | | `space` dans `epidemic.ts` + `views/EpidemicMap.tsx` ; pic mesure 368 (voisinage 1) contre 1206 (global) | ✅ |
 | P4-10 | Pathogene qui evolue (virulence, echappement) | | `docs/technical/pathogen-decision.md`, `evolution` dans `epidemic.ts` ; 8 tests ; virulence mesuree 0,056 -> 0,102 | ✅ |
 | P4-11 | `foraging` : nourriture, energie, survie, reproduction a deux pieces, capacite de charge emergente | | `src/engine/forage.ts`, `tests/forage.test.ts` (10 tests) | ✅ |
 | P4-12 | `scatter` : nuage de points dans l'espace des traits | | `charts.ts` (`scatterChart`, `scatterOf`), `tests/concepts-charts.test.ts` | ✅ |
@@ -87,7 +87,7 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | **attente** : les formes rondes et la palette existent (blobs, panneaux) ; il manque le mouvement doux (animation) et les yeux, volontairement differes : une animation qui coute une frame par creature doit etre mesuree avant d'etre ajoutee | `BlobCanvas` | ☐ |
+| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | **attente** : formes rondes et palette posees (blobs, carte de contagion) ; il manque le mouvement doux et les yeux, differes : une animation par creature doit etre mesuree (budget de 16 ms) avant d'etre ajoutee | `BlobCanvas`, `EpidemicMap` | ☐ |
 | P7-02 | Controle automatise du contraste (WCAG AA) sur la palette | **attente** : depend de P7-01 | - | ☐ |
 | P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | | `charts/ChartCanvas.tsx`, `charts/geometry.ts` (12 tests) | ✅ |
 | P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | | `charts/blobs.ts` (7 tests) + `views/BlobCanvas.tsx` ; vue Creatures avec cerveau | ✅ |

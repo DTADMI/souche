@@ -93,6 +93,18 @@ test("la vue Strategies montre un cycle qui ne se fixe pas", async ({ page }) =>
   expect(series.map((label) => label.trim())).toEqual(["pierre", "feuille", "ciseaux"]);
 });
 
+test("la vue Contagion montre la carte des hotes et sa legende", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("button", { name: "Contagion", exact: true }).click();
+  const panel = page.locator("#panel-contagion");
+  const canvas = panel.locator("canvas").first();
+  await expect(canvas).toHaveAttribute("aria-label", /cercle vide = sain/);
+  // Trois etats en legende : le dessin se lit sans couleur.
+  await expect(panel.locator("ul li").first()).toContainText("cercle vide = sain");
+  await expect(panel).toContainText("disque = gueri");
+});
+
 test("la vue Creatures dessine des creatures et se lit sans couleur", async ({ page }) => {
   await page.goto("/");
   await ready(page);

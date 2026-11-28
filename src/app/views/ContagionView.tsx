@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import { ChartCanvas } from "../charts/ChartCanvas";
+import { EpidemicMap } from "./EpidemicMap";
 import { localizeCharts } from "../charts/localize";
 import { useI18n } from "../i18n";
 import type { useEpidemic } from "../hooks/useEpidemic";
@@ -19,6 +20,7 @@ export function ContagionView({ epidemic }: { epidemic: ReturnType<typeof useEpi
         {t("status.infected", { count: daily?.infected ?? 0 })}
       </p>
       <div className="grid gap-5 lg:grid-cols-2">
+        <EpidemicMap health={epidemic.state.health} population={epidemic.state.config.population} />
         {charts.map((chart) => (
           <ChartCanvas key={chart.id} spec={chart} />
         ))}
