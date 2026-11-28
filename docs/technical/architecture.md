@@ -480,6 +480,16 @@ atteignent déjà l'optimum.
 Le test vérifie donc le cas mesuré (dominance modérée contre additif), pas une loi générale
 qui n'existe pas.
 
+### 8.15 Vérification théorique : Fst en îlot (V-01)
+
+`docs/technical/verification-fst.md` porte la mesure. Résumé : sur 10 sous-populations
+neutres, doubler `Ne` divise le Fst par **1,67** (théorie : 1,67) et quintupler `m` le divise
+par **3,3** (théorie : 3,67). La **forme** est donc vérifiée ; le **niveau absolu** sort
+systématiquement **25 % plus bas** (rapport 0,74 à 0,84 sur quatre configurations), ce qui
+s'explique par l'estimateur (hétérozygoties attendues) et par le nombre fini de
+sous-populations. Le test vérifie les rapports, et la bande du niveau absolu sert à attraper
+un changement d'estimateur — pas à prétendre à une précision qui n'existe pas.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

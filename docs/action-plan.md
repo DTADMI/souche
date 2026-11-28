@@ -128,6 +128,6 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| V-01 | Verifier l'hypothese `Fst ~ 1/(1+4Ne m)` a l'equilibre | **assumee** : controle d'ordre de grandeur, l'ile unique n'etant qu'une approximation | - | ☐ |
+| V-01 | Verifier l'hypothese `Fst ~ 1/(1+4Ne m)` a l'equilibre | | `docs/technical/verification-fst.md` + `tests/fst-theory.test.ts` ; forme verifiee (1,67 attendu, 1,67 mesure), niveau absolu 25 % plus bas, explique | ✅ |
 | V-02 | Verifier l'equilibre mutation-selection `q ~ mu/s` sur un locus | **attente** : coute une execution longue et gagne a etre faite avec le module liaison | - | ☐ |
 | V-03 | Comparer Wright-Fisher a Moran sur 1000 generations | **assumee** : utile pour la pedagogie, pas pour la justesse du modele courant | - | ☐ |
