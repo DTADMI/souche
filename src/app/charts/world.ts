@@ -33,14 +33,16 @@ export interface WorldLayout {
   columns: number;
   rows: number;
   meanPhenotype: number;
-  /** Ecart absolu maximal a l'optimum : l'echelle de la carte. */
+  /** Ecart absolu maximal a l'optimum : l'echelle du motif. */
   maxMisfit: number;
+  /** Ecart absolu maximal a la moyenne : l'echelle des barres de divergence. */
+  maxDeviation: number;
 }
 
 export function worldLayout(input: WorldInput): WorldLayout {
   const demes = input.perDeme.length;
   if (demes === 0) {
-    return { cells: [], columns: 0, rows: 0, meanPhenotype: 0, maxMisfit: 0 };
+    return { cells: [], columns: 0, rows: 0, meanPhenotype: 0, maxMisfit: 0, maxDeviation: 0 };
   }
   const columns = Math.max(1, Math.min(input.columns && input.columns > 0 ? input.columns : demes, demes));
   const rows = Math.ceil(demes / columns);
@@ -65,5 +67,10 @@ export function worldLayout(input: WorldInput): WorldLayout {
     };
   });
 
-  return { cells, columns, rows, meanPhenotype, maxMisfit };
+  // POURQUOI UNE ECHELLE DE DIVERGENCE EN PLUS DU MOTIF
+  // Le motif dit « loin de son optimum ». Quand toutes les sous-populations sont loin de la
+  // meme facon (milieu brassé, optimum unique), la carte ne distinguerait plus rien. La barre,
+  // elle, mesure l'ecart a la MOYENNE : c'est elle qui montre le cline.
+  const maxDeviation = Math.max(...cells.map((cell) => Math.abs(cell.deviation)), 1e-9);
+  return { cells, columns, rows, meanPhenotype, maxMisfit, maxDeviation };
 }

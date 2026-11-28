@@ -86,6 +86,15 @@ export function WorldMap({ input, height = 220 }: { input: WorldInput; height?: 
         ctx.stroke();
       }
 
+      // Barre de divergence : longueur proportionnelle a l'ecart a la moyenne, orientee.
+      const barWidth = (Math.abs(cell.deviation) / layout.maxDeviation) * (size * 0.9);
+      if (barWidth > 0.5) {
+        const startX = cell.deviation >= 0 ? centreX : centreX - barWidth;
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(startX, centreY - size * 0.18, barWidth, Math.max(2, size * 0.1));
+        ctx.globalAlpha = 1;
+      }
+
       ctx.fillStyle = styles.getPropertyValue("--souche-muted").trim() || "#9aa8c4";
       ctx.font = "10px ui-sans-serif, system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -107,8 +116,9 @@ export function WorldMap({ input, height = 220 }: { input: WorldInput; height?: 
         />
       </div>
       <p className="text-xs leading-relaxed" style={{ color: "var(--souche-muted)" }}>
-        Motif = ecart a l'optimum local (plein, hachures, croix), numero = sous-population. La carte montre OU
-        la divergence se trouve ; une courbe ne peut montrer qu'une moyenne.
+        Motif = ecart a l'optimum local (plein, hachures, croix) ; barre = ecart a la moyenne de la
+        metapopulation, vers la droite si au-dessus ; numero = sous-population. Deux canaux, parce que
+        « loin de son optimum » et « different des autres » ne sont pas la meme information.
       </p>
     </figure>
   );

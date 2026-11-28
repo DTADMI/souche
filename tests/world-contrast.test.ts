@@ -26,6 +26,14 @@ describe("cartes du monde", () => {
     expect(layout.cells.map((cell) => cell.band)).toEqual([0, 1, 2]);
   });
 
+  it("mesure aussi l'ecart a la moyenne : c'est la barre de divergence", () => {
+    const layout = worldLayout({ perDeme: [1, 2, 3], optimum: [0] });
+    // Moyenne 2 : le troisieme est a +1, le premier a -1 -> divergence maximale 1.
+    expect(layout.maxDeviation).toBeCloseTo(1, 9);
+    expect(layout.cells[2]!.deviation).toBeCloseTo(1, 9);
+    expect(layout.cells[0]!.deviation).toBeCloseTo(-1, 9);
+  });
+
   it("gere une seule sous-population et une liste vide", () => {
     const single = worldLayout({ perDeme: [2], optimum: [0] });
     expect(single.cells).toHaveLength(1);
