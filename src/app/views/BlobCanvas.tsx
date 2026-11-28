@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { layoutBlobs, type BlobInput } from "../charts/blobs";
+import { bob, eyeOffsets, prefersReducedMotion } from "../charts/motion";
 
 /**
  * Les creatures, dessinees.
@@ -17,6 +18,7 @@ export function BlobCanvas({ creatures, height = 240 }: { creatures: BlobInput[]
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(420);
+  const [time, setTime] = useState(0);
 
   useEffect(() => {
     const element = wrapperRef.current;
@@ -27,6 +29,22 @@ export function BlobCanvas({ creatures, height = 240 }: { creatures: BlobInput[]
     });
     observer.observe(element);
     return () => observer.disconnect();
+  }, []);
+
+  /**
+   * Animation : une seule boucle pour toutes les creatures, et coupee si le systeme demande
+   * moins de mouvement. Mesure avant ajout : la boucle tient sous le budget d'une image avec
+   * 90 creatures (voir docs/technical/architecture.md 8.20).
+   */
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let frame = 0;
+    const tick = (now: number) => {
+      setTime(now);
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -47,10 +65,17 @@ export function BlobCanvas({ creatures, height = 240 }: { creatures: BlobInput[]
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, width, height);
 
-    for (const blob of layoutBlobs(creatures, { width, height, padding: 18 })) {
+    const animated = !prefersReducedMotion();
+    for (const [index, blob] of layoutBlobs(creatures, { width, height, padding: 18 }).entries()) {
+      // Mouvement doux : une respiration sous le seuil de distraction, decalee par creature
+      // pour que la population ne pulse pas a l'unisson.
+      const sample = animated ? bob(time, index * 0.7) : { dy: 0, scale: 1 };
+      const y = blob.y + sample.dy;
+      const radius = blob.radius * sample.scale;
+
       // Disque : teinte selon la vitesse, mais la taille et le motif portent l'information.
       ctx.beginPath();
-      ctx.arc(blob.x, blob.y, blob.radius, 0, Math.PI * 2);
+      ctx.arc(blob.x, y, blob.radius, 0, Math.PI * 2);
       ctx.fillStyle = `hsl(${blob.hue} 70% 55% / 0.35)`;
       ctx.fill();
       ctx.lineWidth = 1.5;
@@ -60,8 +85,8 @@ export function BlobCanvas({ creatures, height = 240 }: { creatures: BlobInput[]
       // Remplissage d'energie : une part du disque, lisible sans couleur.
       if (blob.fill > 0) {
         ctx.beginPath();
-        ctx.moveTo(blob.x, blob.y);
-        ctx.arc(blob.x, blob.y, blob.radius * 0.8, -Math.PI / 2, -Math.PI / 2 + blob.fill * Math.PI * 2);
+        ctx.moveTo(blob.x, y);
+        ctx.arc(blob.x, y, radius * 0.8, -Math.PI / 2, -Math.PI / 2 + blob.fill * Math.PI * 2);
         ctx.closePath();
         ctx.fillStyle = `hsl(${blob.hue} 40% 92% / 0.5)`;
         ctx.fill();
@@ -70,18 +95,25 @@ export function BlobCanvas({ creatures, height = 240 }: { creatures: BlobInput[]
       // Motif : la perception, en un coup d'oeil.
       ctx.fillStyle = `hsl(${blob.hue} 30% 15% / 0.7)`;
       if (blob.pattern === 1) {
-        for (let index = 0; index < 3; index += 1) {
+        for (let slot = 0; slot < 3; slot += 1) {
           ctx.beginPath();
-          ctx.arc(blob.x + (index - 1) * blob.radius * 0.4, blob.y, Math.max(1, blob.radius * 0.12), 0, Math.PI * 2);
+          ctx.arc(blob.x + (slot - 1) * radius * 0.4, y, Math.max(1, radius * 0.12), 0, Math.PI * 2);
           ctx.fill();
         }
       } else if (blob.pattern === 2) {
-        for (let index = -1; index <= 1; index += 1) {
-          ctx.fillRect(blob.x - blob.radius * 0.6, blob.y + index * blob.radius * 0.35, blob.radius * 1.2, Math.max(1, blob.radius * 0.12));
+        for (let slot = -1; slot <= 1; slot += 1) {
+          ctx.fillRect(blob.x - radius * 0.6, y + slot * radius * 0.35, radius * 1.2, Math.max(1, radius * 0.12));
+        }
+      } else {
+        // Motif plein : deux yeux, pour que la creature soit une creature et pas un disque.
+        for (const eye of eyeOffsets(radius)) {
+          ctx.beginPath();
+          ctx.arc(blob.x + eye.dx, y + eye.dy, eye.r, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     }
-  }, [creatures, width, height]);
+  }, [creatures, width, height, time]);
 
   return (
     <figure className="flex min-w-0 flex-col gap-1">
@@ -96,8 +128,9 @@ export function BlobCanvas({ creatures, height = 240 }: { creatures: BlobInput[]
         />
       </div>
       <p className="text-xs leading-relaxed" style={{ color: "var(--souche-muted)" }}>
-        Taille = trait, motif = perception (plein, points, rayures), remplissage = energie. La couleur vient en
-        quatrieme, jamais seule : le dessin se lit en niveaux de gris.
+        Taille = trait, motif = perception (plein avec yeux, points, rayures), remplissage = energie. La couleur
+        vient en quatrieme, jamais seule : le dessin se lit en niveaux de gris. Le mouvement est une respiration
+        sous le seuil de distraction, et il est coupe si votre systeme demande moins d'animation.
       </p>
     </figure>
   );

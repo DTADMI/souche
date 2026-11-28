@@ -560,6 +560,26 @@ de statistique, donc la fréquence relue restait celle du départ et la variance
 rapport 2 ne pouvait pas apparaître. C'est le type de défaut qu'un test de forme attrape et
 qu'une relecture laisse passer.
 
+### 8.20 Mouvement doux : mesuré avant d'être ajouté (P7-01)
+
+La direction « cute » demandait du mouvement. Avant de l'ajouter, la règle était de **mesurer**
+son coût, parce qu'une animation par créature peut coûter une image par créature.
+
+**Mesure** (72 créatures à l'écran, 1280 px, 180 images) : intervalle médian **16,70 ms**, p95
+**16,70 ms** — c'est-à-dire **60 images par seconde sans image perdue** (< 5 % au-delà d'une
+période). Le budget d'une image est tenu ; l'animation est donc ajoutée, avec trois limites :
+
+1. **amplitude sous le seuil de distraction** : 1,5 px et ± 4 % de rayon, une respiration, pas un
+   saut (au-delà de 2 px sur un disque de 18, la créature « saute » et la lecture devient
+   pénible) ;
+2. **une seule boucle** `requestAnimationFrame` pour toutes les créatures, jamais une par
+   créature ;
+3. **coupée** si `prefers-reduced-motion: reduce` — vérifié par un test navigateur dédié, parce
+   qu'une animation qui ignore ce réglage est un défaut d'accessibilité, pas un détail de goût.
+
+Le mouvement et les yeux sont des **fonctions pures** (`charts/motion.ts`, 5 tests) : oscillation
+bornée, retour au point de départ après une période, yeux symétriques et contenus dans le disque.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

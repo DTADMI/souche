@@ -87,7 +87,7 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | **attente** : formes rondes et palette posees (blobs, carte de contagion) ; il manque le mouvement doux et les yeux, differes : une animation par creature doit etre mesuree (budget de 16 ms) avant d'etre ajoutee | `BlobCanvas`, `EpidemicMap` | ☐ |
+| P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | | `charts/motion.ts` (5 tests) + respiration dans `BlobCanvas` ; mesure 16,70 ms median a 72 creatures ; coupe par `prefers-reduced-motion` | ✅ |
 | P7-02 | Controle automatise du contraste (WCAG AA) sur la palette | **attente** : depend de P7-01 | - | ☐ |
 | P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | | `charts/ChartCanvas.tsx`, `charts/geometry.ts` (12 tests) | ✅ |
 | P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | | `charts/blobs.ts` (7 tests) + `views/BlobCanvas.tsx` ; vue Creatures avec cerveau | ✅ |

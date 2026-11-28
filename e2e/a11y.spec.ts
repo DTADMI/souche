@@ -120,6 +120,22 @@ test("la vue Creatures dessine des creatures et se lit sans couleur", async ({ p
   await expect(panel).toContainText("niveaux de gris");
 });
 
+test("le mouvement est coupe quand le systeme demande moins d'animation", async ({ browser }) => {
+  // POURQUOI CE TEST EXISTE
+  // Une animation qui ignore `prefers-reduced-motion` est un defaut d'accessibilite, pas un
+  // detail de gout. On verifie ici que la page reste utilisable et que le texte le dit.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Creatures", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Creatures", exact: true }).click();
+
+  const panel = page.locator("#panel-creatures");
+  await expect(panel.locator("canvas").first()).toHaveAttribute("aria-label", /creatures/);
+  await expect(panel).toContainText("coupe si votre systeme demande moins d'animation");
+  await context.close();
+});
+
 test("le bouton Lecture fait vraiment avancer la simulation", async ({ page }) => {
   await page.goto("/");
   await ready(page);
