@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { ChartCanvas } from "../charts/ChartCanvas";
 import { localizeCharts } from "../charts/localize";
+import { WorldMap } from "./WorldMap";
 import { PRESETS } from "../../engine/index";
 import { useI18n } from "../i18n";
 import type { EvolutionControls } from "../hooks/useEvolution";
@@ -61,6 +62,16 @@ export function CurvesView({ controls, onShowData }: { controls: EvolutionContro
       <p className="text-sm leading-relaxed" style={{ color: "var(--souche-muted)" }}>
         {has(`preset.${controls.preset.id}.description`) ? td(`preset.${controls.preset.id}.description`) : controls.preset.description}
       </p>
+
+      {controls.state.config.demes > 1 ? (
+        <WorldMap
+          input={{
+            perDeme: controls.state.history[controls.state.history.length - 1]?.perDeme ?? [],
+            optimum: controls.state.config.optimum,
+            columns: controls.state.config.space?.columns,
+          }}
+        />
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-2">
         {charts.map((chart) => (

@@ -120,6 +120,16 @@ test("la vue Creatures dessine des creatures et se lit sans couleur", async ({ p
   await expect(panel).toContainText("niveaux de gris");
 });
 
+test("la carte du monde apparait avec plusieurs sous-populations", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  // Scenario « Barriere et isolement » : quatre sous-populations, donc une carte.
+  await page.locator("select").first().selectOption({ label: "Barriere et isolement" });
+  const panel = page.locator("#panel-curves");
+  await expect(panel.getByText("Carte du monde")).toBeVisible();
+  await expect(panel.locator("canvas").first()).toHaveAttribute("aria-label", /Une cellule par sous-population/);
+});
+
 test("le mouvement est coupe quand le systeme demande moins d'animation", async ({ browser }) => {
   // POURQUOI CE TEST EXISTE
   // Une animation qui ignore `prefers-reduced-motion` est un defaut d'accessibilite, pas un

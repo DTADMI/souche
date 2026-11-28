@@ -38,7 +38,7 @@
 | --- | --- | --- | --- | --- |
 | P2-01 | Coquille Vite + React 19 + Tailwind 4, charte NF | | `vite.config.ts`, `src/app/main.tsx` ; decision en `architecture.md` 8.4 | ✅ |
 | P2-02 | Vue « courbes » : phenotype moyen, variance, Fst par generation | | `views/CurvesView.tsx` | ✅ |
-| P2-03 | Vue « monde » : carte des demes, optimum, phenotype local | **attente** : depend de P2-01 | - | ☐ |
+| P2-03 | Vue « monde » : carte des demes, optimum, phenotype local | | `charts/world.ts` (pur, 4 tests) + `views/WorldMap.tsx` ; motifs = ecart a l'optimum local | ✅ |
 | P2-04 | Vue « donnees » : table sans canvas, chemin accessible | | `views/DataView.tsx` | ✅ |
 | P2-05 | Controles : lecture/pause, pas a pas, vitesse, reinitialiser | | `hooks/useEvolution.ts`, `App.tsx` | ✅ |
 | P2-06 | Editeur de configuration avec bornes lues du registre | | `views/SettingsPanel.tsx` ; refus nomme verifie a l'ecran (5000 individus refuse) | ✅ |
@@ -53,9 +53,9 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P3-01 | Scenarios sauvegardables et partageables par URL | **assumee** : le stockage local reste opt-in, une URL partageable suffit pour le partage | - | ☐ |
+| P3-01 | Scenarios sauvegardables et partageables par URL | **attente** : mecanique et peu risque (lecture de l'URL au chargement, ecriture a chaque changement) ; a faire avec P3-03 | `page.tsx` | ☐ |
 | P3-02 | Mecanismes activables a la carte (registre ferme, pas de code charge) | **attente** : l'editeur existe ; il manque le registre de mecanismes cote moteur, et un mecanisme non branche serait un mensonge d'interface | `concepts.ts` | ☐ |
-| P3-03 | Comparaison de deux executions (meme graine, un mecanisme de plus) | **attente** : depend de P2-02 (les courbes doivent exister pour se superposer) | - | ☐ |
+| P3-03 | Comparaison de deux executions (meme graine, un mecanisme de plus) | **attente** : les courbes existent (P2-02) ; il manque la fonction de comparaison et son rendu, a faire avec P3-01 pour ne pas toucher deux fois au meme etat | `charts.ts` | ☐ |
 | P3-04 | Enregistrement d'une session en images (GIF ou WebM) | **assumee** : cout de mise en oeuvre eleve pour un benefice de demonstration | - | ☐ |
 | P3-05 | Concepts composables (seuls ou combines, ordre explicite) | | `src/engine/concepts.ts`, `tests/concepts-charts.test.ts` | ✅ |
 | P3-06 | Graphiques derives d'une execution (cinq series + distribution) | | `src/engine/charts.ts`, `tests/concepts-charts.test.ts` | ✅ |
@@ -88,7 +88,7 @@
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
 | P7-01 | Direction « cute » : formes, palette sur le phenotype, mouvement doux | | `charts/motion.ts` (5 tests) + respiration dans `BlobCanvas` ; mesure 16,70 ms median a 72 creatures ; coupe par `prefers-reduced-motion` | ✅ |
-| P7-02 | Controle automatise du contraste (WCAG AA) sur la palette | **attente** : depend de P7-01 | - | ☐ |
+| P7-02 | Controle automatise du contraste (WCAG AA) sur la palette | | `charts/contrast.ts` (pur, 5 tests) ; 2 couleurs sur 16 sous le seuil, corrigees | ✅ |
 | P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | | `charts/ChartCanvas.tsx`, `charts/geometry.ts` (12 tests) | ✅ |
 | P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | | `charts/blobs.ts` (7 tests) + `views/BlobCanvas.tsx` ; vue Creatures avec cerveau | ✅ |
 | P7-05 | Verifier que la couleur n'est jamais le seul canal (niveaux de gris, motifs) | | 3 canaux : taille, motif, remplissage ; test dedie | ✅ |
@@ -107,7 +107,7 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P6-01 | En-tetes de securite et CSP avec la coquille web | **attente** : la coquille ne charge rien d'externe ; la CSP se pose avec l'hebergement | `vite.config.ts` | ☐ |
+| P6-01 | En-tetes de securite et CSP avec la coquille web | **attente** : une CSP en meta ne couvre pas les en-tetes ; elle se pose a l'hebergement, donc avec P0-05 | `vite.config.ts` | ☐ |
 | P6-02 | Audit d'accessibilite automatise (axe) dans la CI | | `e2e/a11y.spec.ts` (axe sur 3 vues + reglages, 320 px et 1280 px) ; une violation reelle corrigee | ✅ |
 | P6-03 | Mesure de performance versionnee (budget de 16 ms) | | `scripts/measure-perf.mjs` (budget + reference + autotest 4/4), `docs/technical/perf-baseline.json` | ✅ |
 | P6-04 | Journal de versions et licence ecrite | **humaine** : la licence du projet est une decision de direction | - | ☐ |

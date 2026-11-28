@@ -47,8 +47,11 @@ export const CHART_COLORS = {
   variance: "#c2410c",
   expected: "#047857",
   observed: "#7c3aed",
-  fst: "#be123c",
-  frequencies: ["#2563eb", "#0e7490", "#7c3aed", "#c2410c", "#a16207", "#4b5563", "#047857", "#be123c"],
+  // Contraste verifie (WCAG 3:1) sur les deux fonds du produit, sombre et clair :
+  // #be123c tombait a 2,77:1 sur le panneau sombre, donc une courbe Fst devenait
+  // illisible en theme sombre. #c52a50 passe a 3,17 et 5,21.
+  fst: "#c52a50",
+  frequencies: ["#2563eb", "#0e7490", "#7c3aed", "#c2410c", "#a16207", "#666f7a", "#047857", "#c52a50"],
 } as const;
 
 function decimate(points: ChartPoint[], maxPoints: number): ChartPoint[] {
