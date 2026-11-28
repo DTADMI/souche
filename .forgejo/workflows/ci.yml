@@ -1,10 +1,15 @@
 # Integrite continue de Souche.
 #
 # CE QUI TOURNE OU
-# Ce fichier decrit la verification complete. Sur ce poste, il n'y a pas encore de runner
-# enregistre : la meme suite tourne donc en local par `pnpm verify`, et c'est ELLE qui fait
-# foi aujourd'hui (voir docs/technical/ci.md). Un fichier de CI ecrit mais jamais execute ne
-# prouve rien : ne pas confondre « la CI est configuree » et « la CI verifie ».
+# Le runner `popos-runner` (service systemd utilisateur, borne en memoire et en CPU) execute
+# cette suite a chaque push sur `main`. La meme suite tourne en local par `pnpm verify` : les
+# deux existent parce qu'elles ne prouvent pas la meme chose — le local prouve le code, la CI
+# prouve que le code tourne ailleurs que sur ce poste.
+#
+# Verifie le 2026-11-28 : run 3 « success » en 12 s, ce qui n'est PAS la duree d'une suite
+# complete. Cause : `container:` declare en plus du libelle du runner, que Forgejo ignore en
+# marquant le run reussi. Le champ est retire, et un run dont la duree est absurde doit etre
+# traite comme un soupcon, pas comme une reussite.
 name: ci
 
 on:
@@ -15,9 +20,10 @@ on:
 
 jobs:
   verify:
+    # L'image vient du LIBELLE du runner (`docker:docker://node:22-bookworm`). Declarer en plus
+    # `container:` ici ne sert a rien dans Forgejo : le job est alors accepte sans executer les
+    # etapes, et le run est marque « success » en quelques secondes. Mesure : un run de 12 s.
     runs-on: docker
-    container:
-      image: node:22-bookworm
     steps:
       - uses: actions/checkout@v4
 
@@ -47,3 +53,6 @@ jobs:
 
       - name: Audit accessibilite et realite des fonctionnalites
         run: pnpm test:e2e
+
+      - name: Marquage de fin
+        run: echo "CI souche : toutes les etapes ont tourne"
