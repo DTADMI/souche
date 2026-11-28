@@ -26,12 +26,35 @@ export function randomGenotype(loci: number, alleleFrequency1: number, rng: Rng)
   return genotype;
 }
 
+/**
+ * Phenotype : effet additif, plus une deviation de dominance par locus heterozygote.
+ *
+ * POURQUOI UNE DEVIATION ET PAS UN « EFFET PAR ALLELE »
+ * Un modele a deux alleles et effets propres (a1, a2) se ramene exactement a
+ *      valeur = copies x a + d x (heterozygote ? 1 : 0)
+ * avec a l'effet additif et d la deviation de dominance. C'est la parametrisation classique
+ * de la genetique quantitative, elle garde le genome en 0/1 (donc les fichiers de
+ * configuration et les tests anterieurs), et elle rend `d = 0` strictement identique au
+ * modele additif precedent.
+ *
+ *   d = 0          additif pur (comportement d'avant)
+ *   d = a          dominance complete de l'allele 1 (heterozygote = homozygote 1)
+ *   d < 0          l'allele 1 est recessif (heterozygote plus bas que la moyenne)
+ *   d > a          surdominance (heterozygote au-dessus des deux homozygotes)
+ */
 export function phenotypeOf(genotype: Uint8Array, config: SoucheConfig): number {
-  let copies = 0;
-  for (let index = 0; index < genotype.length; index += 1) {
-    copies += genotype[index] ?? 0;
+  const dominance = config.dominance;
+  let value = 0;
+  for (let locus = 0; locus < config.loci; locus += 1) {
+    const first = genotype[locus * 2] ?? 0;
+    const second = genotype[locus * 2 + 1] ?? 0;
+    const copies = first + second;
+    value += copies * config.effectSize;
+    if (copies === 1 && dominance !== undefined) {
+      value += typeof dominance === "number" ? dominance : (dominance[locus] ?? dominance[0] ?? 0);
+    }
   }
-  return copies * config.effectSize;
+  return value;
 }
 
 /** Copie un allele du parent pour le locus donne (0 ou 1). */

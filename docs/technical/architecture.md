@@ -449,6 +449,37 @@ partant de 0,30, elle **ne baisse pas** parce que l'épidémie s'éteint en 34 j
 **contrainte épidémiologique**, pas un optimum. Une saturation plus forte (`k` 0,05) abaisse
 l'équilibre à 0,075. La note du graphique dit cette asymétrie.
 
+### 8.14 Dominance (P4-02)
+
+`dominance` (facultatif) ajoute une **déviation par locus hétérozygote** :
+
+```
+valeur = Σ (copies x a + d x (heterozygote ? 1 : 0))
+```
+
+C'est la paramétrisation classique de la génétique quantitative. Elle garde le génome en
+0/1 — donc les fichiers de configuration et les tests antérieurs — et `d = 0` est
+**strictement** identique au modèle additif précédent, ce qu'un test vérifie.
+
+| d | Effet |
+| --- | --- |
+| 0 | additif pur (comportement d'avant) |
+| d = a | dominance complète de l'allèle 1 |
+| d < 0 | allèle 1 récessif |
+| d > a | surdominance |
+
+**Ce que la mesure a montré** (4 locus, 300 individus, sélection vers l'optimum 4, 120
+générations) : la dominance agit sur la **fréquence** de l'allèle autant que sur le
+phénotype, et l'effet n'est **pas monotone**. Mesuré sur deux graines à 200 générations :
+`d = 0` → 0,994 ; `d = 0,5` → 0,954 ; `d = 0,75` → 0,960–0,969 ; `d = 1` → 0,986–0,988 ;
+`d = -0,75` → 0,995–0,999 ; `d = -1` → 0,996–0,997. Autrement dit, une dominance modérée
+retarde la fixation, une dominance complète ou une récessivité ne la retarde pas dans ce
+dispositif, parce que la sélection porte sur le **phénotype** et que les hétérozygotes
+atteignent déjà l'optimum.
+
+Le test vérifie donc le cas mesuré (dominance modérée contre additif), pas une loi générale
+qui n'existe pas.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

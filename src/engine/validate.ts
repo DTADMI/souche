@@ -84,6 +84,17 @@ export function validateConfig(config: SoucheConfig): ValidationResult {
       "colonne-barriere : entier de 1 a colonnes - 1 (sinon elle ne separe rien)"
     );
   }
+  if (config.dominance !== undefined) {
+    const values = typeof config.dominance === "number" ? [config.dominance] : config.dominance;
+    check(
+      values.length === 1 || values.length === config.loci,
+      `dominance : une valeur (meme effet partout) ou une par locus (${config.loci} attendus)`
+    );
+    check(
+      values.every((value) => Number.isFinite(value) && Math.abs(value) <= 10),
+      "dominance : chaque deviation entre -10 et 10 (en unites de phenotype)"
+    );
+  }
   if (config.linkage) {
     const { chromosomes, recombinationRate } = config.linkage;
     check(

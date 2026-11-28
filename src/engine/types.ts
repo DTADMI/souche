@@ -36,6 +36,11 @@ export interface SoucheConfig {
    */
   epistasis?: EpistasisRule[];
   /**
+   * Deviation de dominance par locus heterozygote : un nombre (meme valeur partout) ou un
+   * tableau. Absent ou 0 = additif pur, comportement identique aux versions precedentes.
+   */
+  dominance?: number | number[];
+  /**
    * Carte de liaison : chromosome de chaque locus, et taux de recombinaison entre locus
    * voisins d'un meme chromosome. Absent = recombinaison libre (comportement precedent).
    */
