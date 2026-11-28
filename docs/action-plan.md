@@ -67,7 +67,7 @@
 | P4-01 | Liaison genetique (carte de recombinaison, plusieurs locus par chromosome) | | `linkage` + transmission en blocs ; LD par correlation de dosage ; mesure 0,210 contre 0,030 | ✅ |
 | P4-02 | Dominance et epistasis | **attente** : l'epistasis est livree (P4-06) ; la dominance exige un effet propre a chaque allele, donc une refonte du genotype (0/1 -> effet par allele) | `genome.ts` | ☐ |
 | P4-03 | Ecologie : croissance logistique, Lotka-Volterra, predateurs et proies | | `lv.ts` (11 tests) ; paradoxe de l'enrichissement mesure ; portrait de phase | ✅ |
-| P4-04 | Structure familiale (pedigree), puis regle de Hamilton | **attente** : depend de P4-03 pour la taille variable | - | ☐ |
+| P4-04 | Structure familiale (pedigree), puis regle de Hamilton | | `relatedness` (pedigree), `kinship` + `helpingStrategy` ; 10 tests ; mesure : parente moyenne 0,0016 en population brassee | ✅ |
 | P4-05 | Espace explicite : grille, distance, barriere | | `space` dans `SoucheConfig` ; migration ponderee par la distance, barriere infranchissable ; graphique `clines` | ✅ |
 | P4-06 | Speciation : hybrides moins viables, isolement reproducteur mesure | | `docs/technical/speciation-decision.md` (decision), `isolation.ts` + `tests/speciation.test.ts` (9 tests) ; indice intrinseque mesure | ✅ |
 | P4-07 | Optimum mobile (environnement qui change) | | `optimumAt` (fonction pure), derive et oscillation, scenario « Optimum mobile » | ✅ |

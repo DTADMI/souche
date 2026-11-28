@@ -51,6 +51,7 @@ export {
   GAME_PRESETS,
   createGame,
   gameCharts,
+  relatedness,
   runGame,
   stepGame,
   validateGameConfig,

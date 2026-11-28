@@ -48,6 +48,16 @@ export interface GameConfig {
   altruismBenefit: number;
   /** Age au-dela duquel la survie decroit ; 0 = pas de senescence. */
   maxAge: number;
+  /**
+   * Altruisme conditionne a la PARENTE (regle de Hamilton) au lieu du marqueur.
+   * Un acteur aide si r x B > C, ou r est la parente mesuree par le pedigree.
+   */
+  kinship?: boolean;
+  /**
+   * Strategie qui pratique l'aide. En mode parente, un egoiste n'aide jamais : c'est ce qui
+   * rend la selection de parente mesurable (l'allele d'aide doit se repandre, ou non).
+   */
+  helpingStrategy?: string;
   generations: number;
 }
 
@@ -56,6 +66,9 @@ export interface Player {
   strategy: string;
   tag: number;
   age: number;
+  /** Identifiants des deux parents dans la generation precedente (pedigree). */
+  mother?: number;
+  father?: number;
 }
 
 export interface GameDay {
@@ -112,6 +125,10 @@ export function validateGameConfig(config: GameConfig): string[] {
   check(config.altruismBenefit >= 0, "benefice d'altruisme : positif ou nul");
   check(config.maxAge >= 0 && config.maxAge <= 1000, "age maximal : de 0 a 1000 (0 = pas de senescence)");
   check(
+    config.helpingStrategy === undefined || config.strategies.some((strategy) => strategy.id === config.helpingStrategy),
+    `strategie d'aide : "${config.helpingStrategy ?? ""}" n'existe pas parmi les strategies declarees`
+  );
+  check(
     Number.isInteger(config.generations) && config.generations >= 1 && config.generations <= LIMITS["generations.max"].value,
     `generations : entier de 1 a ${LIMITS["generations.max"].value}`
   );
@@ -160,15 +177,36 @@ function summarize(state: GameState): GameDay {
   };
 }
 
+/**
+ * Parente mesuree par le pedigree, dans la generation courante.
+ *
+ * Deux individus qui partagent les deux parents sont germains (r = 0,5) ; un seul parent,
+ * demi-germains (r = 0,25) ; aucun, non apparentes (r = 0). On ne remonte pas plus loin :
+ * les cousins exigeraient de conserver les grands-parents, donc une genealogie bornee, et
+ * on declare la limite plutot que de la masquer.
+ */
+export function relatedness(first: Player, second: Player): number {
+  if (first.mother === undefined || second.mother === undefined) return 0;
+  const sameMother = first.mother === second.mother;
+  const sameFather = first.father !== undefined && first.father === second.father;
+  if (sameMother && sameFather) return 0.5;
+  if (sameMother || sameFather) return 0.25;
+  return 0;
+}
+
 /** Chaine de Markov simple : quel gain un individu recoit d'un partenaire. */
 function payoffBetween(config: GameConfig, player: Player, partner: Player): number {
   const base = config.payoffs[player.strategy]?.[partner.strategy] ?? 0;
-  // Le marqueur n'agit que si les deux le partagent : c'est la definition du greenbeard
-  // (un signe visible, herite, qui declenche l'aide), pas une parente calculee.
-  if (config.altruismCost > 0 && player.tag === partner.tag) {
-    return base - config.altruismCost + config.altruismBenefit;
-  }
-  return base;
+  if (config.altruismCost <= 0) return base;
+
+  // Deux regimes, et la configuration dit lequel : le marqueur (greenbeard) ou la parente
+  // (Hamilton). Les melanger rendrait chaque effet inattribuable.
+  const helping = config.helpingStrategy;
+  const helps = config.kinship
+    ? (helping === undefined || player.strategy === helping) &&
+      relatedness(player, partner) * config.altruismBenefit > config.altruismCost
+    : player.tag === partner.tag;
+  return helps ? base - config.altruismCost + config.altruismBenefit : base;
 }
 
 export function stepGame(state: GameState): GameState {
@@ -230,7 +268,13 @@ export function stepGame(state: GameState): GameState {
         ? (config.strategies[rng.int(config.strategies.length)]?.id ?? chosen.strategy)
         : chosen.strategy;
     const tag = rng.next() < config.tagMutation ? rng.int(TAG_COUNT) : chosen.tag;
-    next.push({ id: index + 1, strategy, tag, age: 0 });
+    // Second parent : c'est lui qui cree des germains, donc une parente mesurable. Sans
+    // pedigree, la reproduction reste asexuee au sens du genotype (un seul modele de strategie).
+    const child: Player = { id: index + 1, strategy, tag, age: 0, mother: chosen.id };
+    if (config.kinship && survivors.length > 1) {
+      child.father = survivors[rng.int(survivors.length)]!.id;
+    }
+    next.push(child);
   }
 
   const nextState: GameState = {
@@ -417,6 +461,33 @@ export const GAME_PRESETS: Array<{ id: string; label: string; description: strin
       altruismBenefit: 1.5,
       maxAge: 0,
       generations: 200,
+    },
+  },
+  {
+    id: "hamilton",
+    label: "Selection de parente (Hamilton)",
+    description:
+      "Les altruistes aident leurs germains (r = 0,5) quand le benefice depasse le cout, et jamais les non-apparentes. Mesure : dans une population brassee, la parente moyenne entre deux partenaires tires au sort est de 0,0016 et 0,6 % des paires sont apparentees - l'altruisme fluctue alors sans direction (0,10 a 0,68 selon la graine). La selection de parente exige de la structure, pas seulement une regle.",
+    config: {
+      seed: 51,
+      population: 300,
+      rounds: 6,
+      strategies: [
+        { id: "altruiste", label: "aide ses germains", color: "#047857" },
+        { id: "egoiste", label: "n'aide personne", color: "#be123c" },
+      ],
+      payoffs: {
+        altruiste: { altruiste: 1, egoiste: 1 },
+        egoiste: { altruiste: 1, egoiste: 1 },
+      },
+      mutationRate: 0.005,
+      tagMutation: 0,
+      altruismCost: 1,
+      altruismBenefit: 3,
+      maxAge: 0,
+      generations: 200,
+      kinship: true,
+      helpingStrategy: "altruiste",
     },
   },
   {

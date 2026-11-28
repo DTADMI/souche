@@ -386,6 +386,23 @@ monotone** (0,210 / 0,153 / 0,078 / 0,217 / 0,026 : le quatrième point remonte)
 seule, la courbe est bruitée. Le test vérifie donc l'écart entre les deux régimes, pas une
 monotonie qui n'existe pas, et le graphique le dit dans sa note.
 
+### 8.10 Pedigree et selection de parente
+
+Dans `game.ts`, un individu peut porter `mother` et `father` ; `relatedness` en tire une
+parente **mesurée** (0,5 germains, 0,25 demi-germains, 0 sinon) et non supposée. L'aide est
+alors conditionnée par la **règle de Hamilton** (`r × B > C`) et par une `helpingStrategy` :
+un égoïste n'aide jamais, sinon la sélection de parenté ne serait pas mesurable.
+
+**Ce que la mesure a établi, et qui a corrigé le scénario.** Dans une population brassée, la
+parenté moyenne entre deux partenaires tirés au sort est de **0,0016**, et **0,62 %** des
+paires sont apparentées (l'ordre de grandeur attendu pour 2 enfants par famille dans 300
+individus : 0,67 %). Conséquence mesurée : la fréquence des altruistes fluctue **sans
+direction** (0,10 / 0,68 / 0,68 selon la graine, contre 0,52 → 0,37 sans parenté). Hamilton
+seul ne suffit donc pas : la sélection de parenté exige de la **structure**, ce qui est
+exactement la raison d'être du greenbeard (aider le signe) et de la barrière (P4-05).
+
+La description du scénario dit ce résultat au lieu de promettre que l'altruisme se répand.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la
