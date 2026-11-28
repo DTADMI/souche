@@ -403,6 +403,23 @@ exactement la raison d'être du greenbeard (aider le signe) et de la barrière (
 
 La description du scénario dit ce résultat au lieu de promettre que l'altruisme se répand.
 
+### 8.11 Cerveau minimal (composant, pas encore branché)
+
+`src/engine/brain.ts` : réseau à **une couche cachée** (`tanh`), poids dans un `Float32Array`,
+mutation gaussienne, et **héritage par neurone** — chaque bloc de poids vient d'un seul
+parent. Le mélange poids par poids détruirait la fonction à chaque génération, ce qui rendrait
+la sélection incapable de conserver quoi que ce soit.
+
+Le cerveau est **séparé du monde** : il transforme des entrées en sorties, et le monde décide
+ce que ces nombres signifient. Ce composant est testé sans monde (forme, propagation,
+décision, mutation, croisement, refus d'un nombre d'entrées incorrect), plus une
+démonstration d'évolvabilité : deux actions, une seule récompensée, sélection sur 40
+générations → **plus de 80 %** des cerveaux choisissent la bonne action.
+
+Il n'est **pas encore branché** au module de jeux : brancher demande de définir les entrées
+(ce que la créature perçoit) et les sorties (ce qu'elle fait), ce qui est une décision de
+modèle, pas un raccordement. La tâche reste donc ouverte, avec ce composant comme base.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

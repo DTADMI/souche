@@ -36,6 +36,17 @@ export {
 } from "./charts";
 export { PRESETS, presetById, type Preset } from "./presets";
 export {
+  brainDecide,
+  brainForward,
+  brainSize,
+  createBrain,
+  crossoverBrains,
+  mutateBrain,
+  validateShape as validateBrainShape,
+  type Brain,
+  type BrainShape,
+} from "./brain";
+export {
   LV_PRESETS,
   createLv,
   equilibrium,

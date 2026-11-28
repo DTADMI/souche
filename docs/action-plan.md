@@ -80,7 +80,7 @@
 | P4-14 | `greenbeard` : appariement sur un marqueur visible, altruisme entre porteurs | | `game.ts` (marqueur + cout/benefice), test du mecanisme a deux individus | ✅ |
 | P4-15 | `senescence` : mortalite croissante avec l'age | | `game.ts` (survie = 1 - age/maxAge), scenario et histogramme d'age | ✅ |
 | P4-16 | `games` : matrices de gains, strategies hereditaires | | `game.ts` (matrice arbitraire 2..9 strategies), scenario « strategie dominante » | ✅ |
-| P4-17 | `brain` : reseau minimal (entrees, sorties = actions), puis cerveaux hereditaires | **attente** : `P4-11` est fait ; il manque un rendu (P2-01) et un budget de calcul par agent | - | ☐ |
+| P4-17 | `brain` : reseau minimal (entrees, sorties = actions), puis cerveaux hereditaires | **attente** : le composant existe et est teste (`brain.ts`, 9 tests, evolvabilite demontree) ; il reste a DECIDER les entrees et les sorties du monde avant de le brancher | `brain.ts` | ☐ |
 | P4-18 | `seasons` : ressources variables, cadavres, digestion (matiere morte) | | `forage.ts` (saisons, cadavres, decomposition ; 15 tests) | ✅ |
 
 ## P7 - Rendu visuel
