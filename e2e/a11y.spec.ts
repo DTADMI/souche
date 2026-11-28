@@ -120,6 +120,30 @@ test("la vue Creatures dessine des creatures et se lit sans couleur", async ({ p
   await expect(panel).toContainText("niveaux de gris");
 });
 
+test("un lien partage ouvre la meme execution, et la comparaison montre un ecart", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  // 1. le lien est ecrit dans l'URL a l'ouverture.
+  await expect.poll(async () => page.evaluate(() => window.location.hash)).toMatch(/^#c=/);
+
+  // 2. on choisit un scenario, puis on recharge l'URL obtenue : le scenario doit revenir.
+  await page.locator("select").first().selectOption({ label: "Optimum mobile" });
+  await expect.poll(async () => page.locator("select").first().inputValue()).toBeTruthy();
+  const shared = await page.evaluate(() => window.location.hash);
+  // Un changement de fragment seul ne recharge PAS la page : il faut un vrai rechargement,
+  // sinon l'etat React survit et le test ne prouverait rien.
+  await page.goto(`/${shared}`);
+  await page.reload();
+  await ready(page);
+  await expect(page.locator("select").first().locator("option:checked")).toContainText("Scenario partage");
+
+  // 3. la comparaison affiche deux courbes et un ecart chiffre.
+  const panel = page.locator("#panel-curves");
+  await expect(panel.getByText(/Ecart final/)).toBeVisible();
+  const comparisonLabels = await panel.locator("figure").filter({ hasText: "Execution comparée" }).locator("ul li").allInnerTexts();
+  expect(comparisonLabels.map((label) => label.trim())).toEqual(["avec le mecanisme", "sans selection"]);
+});
+
 test("la carte du monde apparait avec plusieurs sous-populations", async ({ page }) => {
   await page.goto("/");
   await ready(page);
@@ -127,7 +151,8 @@ test("la carte du monde apparait avec plusieurs sous-populations", async ({ page
   await page.locator("select").first().selectOption({ label: "Barriere et isolement" });
   const panel = page.locator("#panel-curves");
   await expect(panel.getByText("Carte du monde")).toBeVisible();
-  await expect(panel.locator("canvas").first()).toHaveAttribute("aria-label", /Une cellule par sous-population/);
+  // La carte est ciblee par son nom accessible : la vue contient plusieurs toiles.
+  await expect(panel.getByRole("img", { name: /Une cellule par sous-population/ })).toBeVisible();
 });
 
 test("le mouvement est coupe quand le systeme demande moins d'animation", async ({ browser }) => {
@@ -219,5 +244,6 @@ test("la version anglaise est bien anglaise", async ({ page, context }) => {
   await context.addInitScript(() => Object.defineProperty(navigator, "languages", { get: () => ["en-US", "en"] }));
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
-  await expect(page.locator("figcaption").first()).toContainText("Mean phenotype");
+  // Le panneau contient plusieurs figures : on cible un titre connu, pas la premiere.
+  await expect(page.getByText("Mean phenotype", { exact: false }).first()).toBeVisible();
 });

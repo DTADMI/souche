@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { decodeShareLink, writeShareLink } from "./lib/share";
+
 import { PRESETS } from "../engine/index";
 import { LIMITS } from "../engine/limits";
 import { useEvolution } from "./hooks/useEvolution";
@@ -24,7 +26,15 @@ export function App() {
   const [tab, setTab] = useState<Tab>("curves");
   const [helpOpen, setHelpOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const evolution = useEvolution(PRESETS[0]!);
+  // Lien partageable : le fragment d'URL porte la configuration, et il est lu AVANT la
+  // premiere execution pour que la page s'ouvre deja sur le scenario partage.
+  const initialPreset = (() => {
+    if (typeof window === "undefined") return PRESETS[0]!;
+    const decoded = decodeShareLink(window.location.hash);
+    if (!decoded.ok || !decoded.config) return PRESETS[0]!;
+    return { id: "partage", label: "Scenario partage", description: "", config: decoded.config };
+  })();
+  const evolution = useEvolution(initialPreset);
   const epidemic = useEpidemic(EPIDEMIC_PRESET);
   const game = useGame();
 
@@ -74,6 +84,11 @@ export function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [reset, step, toggle]);
+
+  // Ecriture du lien : a chaque changement de configuration, sans empiler l'historique.
+  useEffect(() => {
+    writeShareLink(evolution.state.config);
+  }, [evolution.state.config]);
 
   const generation = evolution.state.generation;
   const population = evolution.state.individuals.length;

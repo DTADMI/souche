@@ -53,9 +53,9 @@
 
 | ID | Tache | Raison si ouvert | Artefact | Statut |
 | --- | --- | --- | --- | --- |
-| P3-01 | Scenarios sauvegardables et partageables par URL | **attente** : mecanique et peu risque (lecture de l'URL au chargement, ecriture a chaque changement) ; a faire avec P3-03 | `page.tsx` | ☐ |
+| P3-01 | Scenarios sauvegardables et partageables par URL | | `lib/share.ts` (4 tests) ; configuration dans le FRAGMENT (#c=), jamais envoyee au serveur | ✅ |
 | P3-02 | Mecanismes activables a la carte (registre ferme, pas de code charge) | **attente** : l'editeur existe ; il manque le registre de mecanismes cote moteur, et un mecanisme non branche serait un mensonge d'interface | `concepts.ts` | ☐ |
-| P3-03 | Comparaison de deux executions (meme graine, un mecanisme de plus) | **attente** : les courbes existent (P2-02) ; il manque la fonction de comparaison et son rendu, a faire avec P3-01 pour ne pas toucher deux fois au meme etat | `charts.ts` | ☐ |
+| P3-03 | Comparaison de deux executions (meme graine, un mecanisme de plus) | | `lib/compare.ts` (6 tests) ; temoin sans selection, mutation ou migration ; ecart nul quand le mecanisme retire etait inactif | ✅ |
 | P3-04 | Enregistrement d'une session en images (GIF ou WebM) | **assumee** : cout de mise en oeuvre eleve pour un benefice de demonstration | - | ☐ |
 | P3-05 | Concepts composables (seuls ou combines, ordre explicite) | | `src/engine/concepts.ts`, `tests/concepts-charts.test.ts` | ✅ |
 | P3-06 | Graphiques derives d'une execution (cinq series + distribution) | | `src/engine/charts.ts`, `tests/concepts-charts.test.ts` | ✅ |

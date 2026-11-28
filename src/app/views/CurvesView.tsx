@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { ChartCanvas } from "../charts/ChartCanvas";
 import { localizeCharts } from "../charts/localize";
 import { WorldMap } from "./WorldMap";
+import { STRIPPABLE, compareRuns, type ComparisonInput } from "../lib/compare";
 import { PRESETS } from "../../engine/index";
 import { useI18n } from "../i18n";
 import type { EvolutionControls } from "../hooks/useEvolution";
@@ -12,7 +13,12 @@ export function CurvesView({ controls, onShowData }: { controls: EvolutionContro
   const { t, td, has } = useI18n();
   const translator = { td, has };
   const charts = useMemo(() => localizeCharts(controls.charts, translator), [controls.charts, t, has]);
-  const options = controls.preset.id === "personnalise" ? [...PRESETS, controls.preset] : PRESETS;
+  const options = controls.preset.id === "personnalise" || controls.preset.id === "partage" ? [...PRESETS, controls.preset] : PRESETS;
+  const [strip, setStrip] = useState<ComparisonInput["strip"]>("selection");
+  const comparison = useMemo(
+    () => compareRuns({ config: controls.state.config, strip }),
+    [controls.state.config, strip]
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -63,6 +69,7 @@ export function CurvesView({ controls, onShowData }: { controls: EvolutionContro
         {has(`preset.${controls.preset.id}.description`) ? td(`preset.${controls.preset.id}.description`) : controls.preset.description}
       </p>
 
+
       {controls.state.config.demes > 1 ? (
         <WorldMap
           input={{
@@ -78,6 +85,31 @@ export function CurvesView({ controls, onShowData }: { controls: EvolutionContro
           <ChartCanvas key={chart.id} spec={chart} />
         ))}
       </div>
+
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <label className="flex items-center gap-2">
+          <span style={{ color: "var(--souche-muted)" }}>{t("compare.title")}</span>
+          <select
+            className="rounded-md border px-2 py-1 text-sm"
+            style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)", color: "var(--souche-text)" }}
+            value={strip}
+            onChange={(event) => setStrip(event.target.value as ComparisonInput["strip"])}
+            title={t("compare.hint")}
+          >
+            {STRIPPABLE.map((mechanism) => (
+              <option key={mechanism} value={mechanism}>
+                {t(`compare.strip.${mechanism}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="text-xs" style={{ color: "var(--souche-muted)" }}>
+          {t("compare.difference", { value: comparison.difference.toFixed(2) })}
+        </p>
+      </div>
+
+      <ChartCanvas spec={comparison.chart} />
+
     </div>
   );
 }

@@ -607,6 +607,27 @@ spéciation écologique (Schluter & Conte 2009), accumulation d'incompatibilité
 relative des deux isolements n'est pas établie, la **stérilité hybride** n'est pas modélisée, et
 le **renforcement** non plus.
 
+### 8.24 Lien partageable et comparaison à un témoin (P3-01, P3-03)
+
+**Lien partageable** (`lib/share.ts`, pur et testé) : la configuration est encodée en base64url
+dans le **fragment** d'URL (`#c=…`), jamais dans la requête — un fragment n'est pas transmis au
+serveur, donc un scénario partagé ne sort pas du navigateur. Un lien abîmé est **refusé** avec sa
+raison (la configuration est exécutée, donc validée comme un fichier), jamais appliqué à moitié.
+
+**Comparaison à un témoin** (`lib/compare.ts`, pur et testé) : même graine, même durée, **un
+mécanisme retiré** (sélection, mutation ou migration). L'écart entre les deux courbes est l'effet
+du mécanisme, pas un effet du hasard. Quand le mécanisme retiré n'était pas actif, l'écart est
+exactement nul — un test le vérifie, et c'est ce qui distingue une comparaison d'une décoration.
+
+**Deux défauts corrigés par les tests** :
+
+1. le graphique de comparaison, placé **avant** les courbes principales, devenait la première
+   toile du panneau : deux tests existants (carte du monde, version anglaise) ont échoué, parce
+   qu'ils ciblaient « la première figure ». Le graphique est passé **après** la grille (meilleur
+   ordre de lecture), et les tests ciblent désormais des noms accessibles, pas des positions ;
+2. une navigation par **fragment seul ne recharge pas la page** : le test du lien partagé passait
+   à côté du vrai comportement (l'état React survivait). Il force maintenant un rechargement.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la
