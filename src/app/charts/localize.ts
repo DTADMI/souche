@@ -90,6 +90,7 @@ const AXIS_KEYS: Record<string, string> = {
   "distance (locus)": "distance",
   "correlation de dosage": "dosage",
   effort: "effort",
+  virulence: "virulence",
 };
 
 function axisKeyOf(label: string): string {

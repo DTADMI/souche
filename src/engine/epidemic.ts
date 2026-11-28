@@ -39,6 +39,22 @@ export interface EpidemicConfig {
   infectiousDays: number;
   /** Duree de la simulation, en jours. */
   days: number;
+  /**
+   * Souche qui evolue : virulence heritee, transmission saturante, mortalite ajoutee.
+   * Absent = pathogene a transmission fixe (comportement precedent).
+   */
+  evolution?: PathogenEvolution;
+}
+
+export interface PathogenEvolution {
+  /** Virulence de la souche initiale (mortalite ajoutee par jour). */
+  initialVirulence: number;
+  /** Transmission asymptotique maximale. */
+  betaMax: number;
+  /** Demi-saturation du compromis : petite valeur = la virulence paye vite. */
+  halfSaturation: number;
+  /** Ecart-type de mutation de la virulence a chaque transmission. */
+  mutationSigma: number;
 }
 
 export interface EpidemicDay {
@@ -47,6 +63,10 @@ export interface EpidemicDay {
   infected: number;
   recovered: number;
   newInfections: number;
+  /** Virulence moyenne des infectes (0 sans evolution). */
+  meanVirulence: number;
+  /** Morts dues au pathogene ce jour-la. */
+  deaths: number;
 }
 
 export interface EpidemicState {
@@ -54,7 +74,15 @@ export interface EpidemicState {
   rng: Rng;
   day: number;
   health: Uint8Array;
+  /** Souche portee par chaque hote infecte (0 = sain ou gueri). */
+  strains: Float32Array;
   history: EpidemicDay[];
+}
+
+/** Transmission d'une souche : sature en virulence. */
+export function transmissionOf(virulence: number, evolution: PathogenEvolution): number {
+  const mu = Math.max(0, virulence);
+  return (evolution.betaMax * mu) / (mu + evolution.halfSaturation);
 }
 
 /** Nombre de reproduction de base : combien de personnes une personne infecte. */
@@ -62,16 +90,28 @@ export function r0(config: EpidemicConfig): number {
   return config.contactsPerDay * config.transmission * config.infectiousDays;
 }
 
-function countDay(state: EpidemicState, newInfections: number): EpidemicDay {
+function countDay(state: EpidemicState, newInfections: number, deaths = 0): EpidemicDay {
   let susceptible = 0;
   let infected = 0;
   let recovered = 0;
-  for (const health of state.health) {
+  let virulenceSum = 0;
+  for (let index = 0; index < state.health.length; index += 1) {
+    const health = state.health[index];
     if (health === HEALTH_SUSCEPTIBLE) susceptible += 1;
-    else if (health === HEALTH_INFECTED) infected += 1;
-    else recovered += 1;
+    else if (health === HEALTH_INFECTED) {
+      infected += 1;
+      virulenceSum += state.strains[index] ?? 0;
+    } else recovered += 1;
   }
-  return { day: state.day, susceptible, infected, recovered, newInfections };
+  return {
+    day: state.day,
+    susceptible,
+    infected,
+    recovered,
+    newInfections,
+    meanVirulence: infected === 0 ? 0 : virulenceSum / infected,
+    deaths,
+  };
 }
 
 function validate(config: EpidemicConfig): void {
@@ -86,6 +126,13 @@ function validate(config: EpidemicConfig): void {
   if (!(config.contactsPerDay >= 0)) problems.push("contactsPerDay : positif ou nul");
   if (!(config.transmission >= 0 && config.transmission <= 1)) problems.push("transmission : entre 0 et 1");
   if (!(config.infectiousDays > 0)) problems.push("infectiousDays : strictement positif");
+  if (config.evolution) {
+    const { initialVirulence, betaMax, halfSaturation, mutationSigma } = config.evolution;
+    if (!(initialVirulence > 0 && initialVirulence <= 1)) problems.push("virulence initiale : de 0 (exclu) a 1 par jour");
+    if (!(betaMax > 0 && betaMax <= 1)) problems.push("transmission maximale : de 0 (exclu) a 1");
+    if (!(halfSaturation > 0 && halfSaturation <= 5)) problems.push("demi-saturation : de 0 (exclu) a 5");
+    if (!(mutationSigma >= 0 && mutationSigma <= 0.5)) problems.push("mutation de virulence : de 0 a 0.5");
+  }
   if (!Number.isInteger(config.days) || config.days < 1 || config.days > LIMITS["generations.max"].value) {
     problems.push(`days : entier de 1 a ${LIMITS["generations.max"].value}`);
   }
@@ -106,13 +153,22 @@ export function createEpidemic(config: EpidemicConfig): EpidemicState {
       remaining -= 1;
     }
   }
-  const state: EpidemicState = { config, rng, day: 0, health, history: [] };
+  // Souche initiale portee par les premiers infectes, et par eux seuls.
+  const strains = new Float32Array(config.population);
+  if (config.evolution) {
+    for (let index = 0; index < health.length; index += 1) {
+      if (health[index] === HEALTH_INFECTED) strains[index] = config.evolution.initialVirulence;
+    }
+  }
+  const state: EpidemicState = { config, rng, day: 0, health, strains, history: [] };
   return { ...state, history: [countDay(state, 0)] };
 }
 
 export function stepEpidemic(state: EpidemicState): EpidemicState {
   const { config, rng } = state;
   const health = state.health.slice();
+  const strains = state.strains.slice();
+  const evolution = config.evolution;
   const recoveryProbability = Math.min(1, 1 / config.infectiousDays);
   const infectedIndices: number[] = [];
   for (let index = 0; index < health.length; index += 1) {
@@ -121,13 +177,35 @@ export function stepEpidemic(state: EpidemicState): EpidemicState {
 
   let newInfections = 0;
   for (const source of infectedIndices) {
+    const strain = strains[source] ?? 0;
+    // Sans evolution, la transmission est celle de la configuration ; avec, elle depend de
+    // la souche : c'est le compromis qui fait l'objet de la selection.
+    const transmission = evolution ? transmissionOf(strain, evolution) : config.transmission;
     for (let contact = 0; contact < config.contactsPerDay; contact += 1) {
       const target = rng.int(config.population);
       if (target === source) continue;
       if (health[target] !== HEALTH_SUSCEPTIBLE) continue;
-      if (rng.next() < config.transmission) {
+      if (rng.next() < transmission) {
         health[target] = HEALTH_INFECTED;
+        // Heritage de la souche, avec mutation : c'est le seul endroit ou le pathogene
+        // change, et il change a la transmission.
+        strains[target] = evolution
+          ? Math.max(0, strain + (evolution.mutationSigma > 0 ? rng.normal() * evolution.mutationSigma : 0))
+          : 0;
         newInfections += 1;
+      }
+    }
+  }
+
+  // Mortalite due au pathogene : elle s'ajoute a la guerison, elle ne la remplace pas.
+  let deaths = 0;
+  if (evolution) {
+    for (const index of infectedIndices) {
+      if (health[index] !== HEALTH_INFECTED) continue; // deja gueri ou reinfecte
+      if (rng.next() < Math.min(1, strains[index] ?? 0)) {
+        health[index] = HEALTH_RECOVERED;
+        strains[index] = 0;
+        deaths += 1;
       }
     }
   }
@@ -135,11 +213,15 @@ export function stepEpidemic(state: EpidemicState): EpidemicState {
   // Gurison apres les transmissions du jour : un infecte gueri aujourd'hui n'a pas
   // transmis aujourd'hui. L'ordre inverse surestimerait legerement l'epidemie.
   for (const index of infectedIndices) {
-    if (rng.next() < recoveryProbability) health[index] = HEALTH_RECOVERED;
+    if (health[index] !== HEALTH_INFECTED) continue;
+    if (rng.next() < recoveryProbability) {
+      health[index] = HEALTH_RECOVERED;
+      strains[index] = 0;
+    }
   }
 
-  const nextState: EpidemicState = { ...state, day: state.day + 1, health };
-  return { ...nextState, history: [...state.history, countDay(nextState, newInfections)] };
+  const nextState: EpidemicState = { ...state, day: state.day + 1, health, strains };
+  return { ...nextState, history: [...state.history, countDay(nextState, newInfections, deaths)] };
 }
 
 export function runEpidemic(config: EpidemicConfig): EpidemicState {
@@ -159,7 +241,7 @@ function seriesOf(label: string, color: string, history: EpidemicDay[], pick: (d
 /** Meme format de sortie que les graphiques d'evolution : le rendu ne change pas. */
 export function epidemicCharts(state: EpidemicState): ChartSpec[] {
   const history = state.history;
-  return [
+  const charts: ChartSpec[] = [
     {
       id: "compartments",
       kind: "area",
@@ -183,4 +265,24 @@ export function epidemicCharts(state: EpidemicState): ChartSpec[] {
       note: "Le pic des nouveaux cas precede le pic des infectes : ce sont deux courbes differentes.",
     },
   ];
+
+  if (state.config.evolution) {
+    charts.push({
+      id: "virulence",
+      kind: "line",
+      title: "Virulence moyenne du pathogene",
+      xLabel: "jour",
+      yLabel: "virulence",
+      series: [
+        {
+          label: "virulence moyenne",
+          color: CHART_COLORS.observed,
+          points: history.map((day) => ({ x: day.day, y: day.meanVirulence })),
+        },
+      ],
+      note: "Une virulence qui monte puis se stabilise n'est pas un optimum atteint : quand les hotes sains manquent, la selection s'arrete et c'est l'epidemie qui borne la souche.",
+    });
+  }
+
+  return charts;
 }

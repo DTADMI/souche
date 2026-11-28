@@ -94,8 +94,10 @@ export {
   r0,
   runEpidemic,
   stepEpidemic,
+  transmissionOf,
   type EpidemicConfig,
   type EpidemicDay,
+  type PathogenEvolution,
   type EpidemicState,
 } from "./epidemic";
 export { CONCEPTS, conceptById, runConcepts, type Concept, type ConceptContext, type ConceptRunOptions } from "./concepts";

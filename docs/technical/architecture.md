@@ -436,6 +436,19 @@ partout** dans la plage de coûts permise. Un coût capable de faire baisser l'e
 demanderait une plage de paramètres que le module n'accepte pas encore : c'est déclaré comme
 limite, pas contourné.
 
+### 8.13 Pathogène qui évolue (P4-10)
+
+Décision dans `docs/technical/pathogen-decision.md` : **virulence qui évolue** avec le
+compromis d'Anderson-May (`beta(μ) = betaMax · μ / (μ + k)`), une souche par infection,
+mortalité ajoutée à la guérison, mutation à chaque transmission. Écartés avec leur raison :
+l'échappement immunitaire (matrice d'immunité, autre modèle) et l'hôte qui évolue (c'est de la
+génétique d'hôte, donc `simulation`).
+
+**Mesuré** (4000 hôtes) : partant de 0,05, la virulence moyenne monte à **0,102** en 66 jours ;
+partant de 0,30, elle **ne baisse pas** parce que l'épidémie s'éteint en 34 jours — c'est une
+**contrainte épidémiologique**, pas un optimum. Une saturation plus forte (`k` 0,05) abaisse
+l'équilibre à 0,075. La note du graphique dit cette asymétrie.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la

@@ -73,7 +73,7 @@
 | P4-07 | Optimum mobile (environnement qui change) | | `optimumAt` (fonction pure), derive et oscillation, scenario « Optimum mobile » | ✅ |
 | P4-08 | Contagion SIR agent par agent, avec R0 et graphiques | | `src/engine/epidemic.ts`, `tests/epidemic.test.ts` | ✅ |
 | P4-09 | Ville de blobs (agents places, contagion visible par contact) | **attente** : depend de P2-01 et du rendu P7-04 | - | ☐ |
-| P4-10 | Pathogene qui evolue (virulence, echappement) | **decision** : mecanisme a choisir avant de coder | - | ☐ |
+| P4-10 | Pathogene qui evolue (virulence, echappement) | | `docs/technical/pathogen-decision.md`, `evolution` dans `epidemic.ts` ; 8 tests ; virulence mesuree 0,056 -> 0,102 | ✅ |
 | P4-11 | `foraging` : nourriture, energie, survie, reproduction a deux pieces, capacite de charge emergente | | `src/engine/forage.ts`, `tests/forage.test.ts` (10 tests) | ✅ |
 | P4-12 | `scatter` : nuage de points dans l'espace des traits | | `charts.ts` (`scatterChart`, `scatterOf`), `tests/concepts-charts.test.ts` | ✅ |
 | P4-13 | `rps` : avantage dependant de la frequence (pierre-papier-ciseaux) | | `game.ts` + `GAME_PRESETS.rps` ; fenetre de selection mesuree a +-0,3 | ✅ |
