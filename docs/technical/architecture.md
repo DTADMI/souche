@@ -490,6 +490,16 @@ s'explique par l'estimateur (hétérozygoties attendues) et par le nombre fini d
 sous-populations. Le test vérifie les rapports, et la bande du niveau absolu sert à attraper
 un changement d'estimateur — pas à prétendre à une précision qui n'existe pas.
 
+### 8.16 Vérification théorique : mutation-sélection (V-02)
+
+`docs/technical/verification-mutation-selection.md` porte la mesure. Résumé : les **formes**
+sont vérifiées — diviser par 1/s : passer de s = 0,177 à 0,542 divise q par **2,74** (théorie
+3,05) ; multiplier μ par 4 multiplie q par **4,02** (théorie 4). Le **niveau absolu** est 20 à
+30 % plus bas que `μ/s` aux taux élevés, et un peu plus haut au taux le plus faible, parce que
+le modèle mute **dans les deux sens** alors que la prédiction suppose une mutation
+unidirectionnelle. Le test vérifie une bande et deux formes, jamais une égalité : le modèle
+n'est pas l'hypothèse.
+
 ## 9. Direction visuelle : attractif, et « cute » sans devenir un jeu
 
 Le rendu doit donner envie de regarder. Trois regles pour que « cute » ne contredise ni la
