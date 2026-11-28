@@ -19,6 +19,7 @@ describe("proies et predateurs", () => {
     expect(validateLvConfig({ ...config, predationRate: 0 }).join(" ")).toContain("taux de predation");
     expect(validateLvConfig({ ...config, conversion: 2 }).join(" ")).toContain("conversion");
     expect(validateLvConfig({ ...config, dt: 0 }).join(" ")).toContain("pas de temps");
+    expect(validateLvConfig({ ...config, steps: 0 })).toEqual([]);
   });
 
   it("revient a la capacite de charge quand il n'y a pas de predateur", () => {
