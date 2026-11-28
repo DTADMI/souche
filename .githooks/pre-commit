@@ -37,6 +37,11 @@ if [ "$QUICK" != "--quick" ]; then
   else
     fail=1
   fi
+  # Workflows Forgejo : un YAML invalide ne declenche AUCUN run, sans message d'erreur
+  # (mesure du 2026-11-28 : deux push sans run, la CI paraissait silencieuse plutot que cassee).
+  if [ -f scripts/check-workflow-yaml.mjs ]; then
+    node scripts/check-workflow-yaml.mjs >/dev/null || fail=1
+  fi
   # Budget de performance : environ une seconde, et il attrape une regression de boucle
   # interne (le genre de defaut qu'aucun test unitaire ne voit).
   if [ -f scripts/measure-perf.mjs ]; then

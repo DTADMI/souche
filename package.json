@@ -18,7 +18,8 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "perf": "node scripts/measure-perf.mjs",
-    "verify": "tsc --noEmit && vitest run && node scripts/measure-perf.mjs && vite build && playwright test"
+    "verify": "node scripts/check-workflow-yaml.mjs && tsc --noEmit && vitest run && node scripts/measure-perf.mjs && vite build && playwright test",
+    "check:workflow": "node scripts/check-workflow-yaml.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -33,7 +34,8 @@
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "vite": "^8.3.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "react": "^19.3.0",
