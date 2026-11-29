@@ -19,8 +19,9 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "perf": "node scripts/measure-perf.mjs",
-    "verify": "node scripts/check-raf-open.mjs && node scripts/check-workflow-yaml.mjs && tsc --noEmit && vitest run && node scripts/measure-perf.mjs && vite build && playwright test",
-    "check:workflow": "node scripts/check-workflow-yaml.mjs"
+    "verify": "node scripts/check-raf-open.mjs && node scripts/check-security-headers.mjs && node scripts/check-workflow-yaml.mjs && tsc --noEmit && vitest run && node scripts/measure-perf.mjs && vite build && playwright test",
+    "check:workflow": "node scripts/check-workflow-yaml.mjs",
+    "check:security": "node scripts/check-security-headers.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
