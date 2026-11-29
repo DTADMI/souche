@@ -2,7 +2,7 @@ import { createDefaultFitnessCache, type FitnessCache } from "./fitness-cache";
 import { phenotypeOf, recombine } from "./genome";
 import { mateWeight, optimumFor } from "./fitness";
 import { computeStats } from "./stats";
-import { createSimulation, run, type StepOptions } from "./simulation";
+import { createSimulation, run, stepGeneration, type StepOptions } from "./simulation";
 import type { Individual, SimulationState, SoucheConfig } from "./types";
 import { createRng, type Rng } from "./rng";
 
@@ -246,6 +246,46 @@ export function conceptById(id: string): Concept | undefined {
 export interface ConceptRunOptions extends StepOptions {
   /** Identifiants des concepts, dans l'ordre d'application. Vide = generation complete. */
   concepts?: string[];
+}
+
+/**
+ * Applique un pas de composition a un etat existant.
+ *
+ * POURQUOI CETTE FONCTION EXISTE
+ * `runConcepts` part de zero et enchaine `generations` pas ; l'interface, elle, avance
+ * un etat deja affiche. Sans ce pas unitaire, activer un concept dans l'editeur
+ * obligerait a relancer toute l'execution, et le bouton « pas a pas » deviendrait un
+ * mensonge. Le RNG est celui de l'etat : la suite reste reproductible.
+ */
+export function stepConcepts(state: SimulationState, options: ConceptRunOptions = {}): SimulationState {
+  const ids = options.concepts ?? [];
+  if (ids.length === 0) return stepGeneration(state, options);
+
+  const unknown = ids.filter((id) => !conceptById(id));
+  if (unknown.length > 0) {
+    throw new Error(`Concept inconnu : ${unknown.join(", ")}. Disponibles : ${CONCEPTS.map((c) => c.id).join(", ")}`);
+  }
+
+  const context: ConceptContext = {
+    config: state.config,
+    rng: state.rng,
+    cache: options.cache ?? createDefaultFitnessCache(),
+  };
+  const pipeline = ids.map((id) => conceptById(id)).filter((concept): concept is Concept => Boolean(concept));
+  const started = typeof performance !== "undefined" ? performance.now() : 0;
+
+  let next = state;
+  for (const concept of pipeline) {
+    next = concept.apply(next, context);
+    if (next.individuals.length === 0) break;
+  }
+  next = { ...next, generation: next.generation + 1 };
+  next = { ...next, history: [...next.history, computeStats(next)] };
+  if (options.observer) {
+    const ended = typeof performance !== "undefined" ? performance.now() : 0;
+    options.observer.record(ended - started, next);
+  }
+  return next;
 }
 
 /**

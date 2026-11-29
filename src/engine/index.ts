@@ -101,7 +101,7 @@ export {
   type PathogenEvolution,
   type EpidemicState,
 } from "./epidemic";
-export { CONCEPTS, conceptById, runConcepts, type Concept, type ConceptContext, type ConceptRunOptions } from "./concepts";
+export { CONCEPTS, conceptById, runConcepts, stepConcepts, type Concept, type ConceptContext, type ConceptRunOptions } from "./concepts";
 export type {
   GenerationStats,
   Individual,

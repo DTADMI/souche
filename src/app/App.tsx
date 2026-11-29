@@ -212,8 +212,9 @@ export function App() {
       {settingsOpen ? (
         <SettingsPanel
           config={evolution.state.config}
-          onApply={(config) => {
-            evolution.applyConfig(config);
+          concepts={evolution.concepts}
+          onApply={(config, concepts) => {
+            evolution.applyConfig(config, concepts);
             setTab("curves");
           }}
           onClose={() => setSettingsOpen(false)}

@@ -5,7 +5,7 @@ import {
   chartsForRun,
   createDefaultFitnessCache,
   createSimulation,
-  stepGeneration,
+  stepConcepts,
   type Preset,
   type SimulationState,
 } from "../../engine/index";
@@ -32,7 +32,9 @@ export interface EvolutionControls {
   reset: () => void;
   setSpeed: (value: number) => void;
   setPreset: (preset: Preset) => void;
-  applyConfig: (config: Preset["config"]) => void;
+  applyConfig: (config: Preset["config"], concepts?: string[]) => void;
+  concepts: string[];
+  setConcepts: (ids: string[]) => void;
 }
 
 /**
@@ -45,15 +47,16 @@ export interface EvolutionControls {
  */
 const PREWARM_GENERATIONS = 40;
 
-function warmStart(preset: Preset, cache: ReturnType<typeof createDefaultFitnessCache>): SimulationState {
+function warmStart(preset: Preset, cache: ReturnType<typeof createDefaultFitnessCache>, concepts: string[]): SimulationState {
   let state = createSimulation(preset.config);
-  for (let index = 0; index < PREWARM_GENERATIONS; index += 1) state = stepGeneration(state, { cache });
+  for (let index = 0; index < PREWARM_GENERATIONS; index += 1) state = stepConcepts(state, { cache, concepts });
   return state;
 }
 
 export function useEvolution(initial: Preset = PRESETS[0]!): EvolutionControls {
   const [preset, setPresetState] = useState<Preset>(initial);
-  const [state, setState] = useState<SimulationState>(() => warmStart(initial, createDefaultFitnessCache()));
+  const [concepts, setConceptsState] = useState<string[]>([]);
+  const [state, setState] = useState<SimulationState>(() => warmStart(initial, createDefaultFitnessCache(), []));
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(2);
   const cacheRef = useRef(createDefaultFitnessCache());
@@ -65,29 +68,31 @@ export function useEvolution(initial: Preset = PRESETS[0]!): EvolutionControls {
       setState((previous) => {
         if (previous.individuals.length === 0) return previous;
         let next = previous;
-        for (let index = 0; index < speed; index += 1) next = stepGeneration(next, { cache: cacheRef.current });
+        for (let index = 0; index < speed; index += 1) next = stepConcepts(next, { cache: cacheRef.current, concepts });
         return next;
       });
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [running, speed]);
+  }, [running, speed, concepts]);
 
   const play = useCallback(() => setRunning(true), []);
   const pause = useCallback(() => setRunning(false), []);
   const toggle = useCallback(() => setRunning((value) => !value), []);
   const step = useCallback(() => {
     setRunning(false);
-    setState((previous) => (previous.individuals.length === 0 ? previous : stepGeneration(previous, { cache: cacheRef.current })));
-  }, []);
+    setState((previous) =>
+      previous.individuals.length === 0 ? previous : stepConcepts(previous, { cache: cacheRef.current, concepts })
+    );
+  }, [concepts]);
   const reset = useCallback(
     (next?: Preset) => {
       const target = next ?? preset;
       cacheRef.current = createDefaultFitnessCache();
-      setState(warmStart(target, cacheRef.current));
+      setState(warmStart(target, cacheRef.current, concepts));
     },
-    [preset]
+    [preset, concepts]
   );
   const setPreset = useCallback(
     (next: Preset) => {
@@ -103,20 +108,29 @@ export function useEvolution(initial: Preset = PRESETS[0]!): EvolutionControls {
    * « personnalise » : sans cela, l'interface pretendrait montrer un scenario du catalogue
    * alors qu'elle montre autre chose, et le select mentirait.
    */
-  const applyConfig = useCallback((config: Preset["config"]) => {
+  const applyConfig = useCallback((config: Preset["config"], nextConcepts?: string[]) => {
     const custom: Preset = {
       id: "personnalise",
       label: "Reglages personnalises",
       description: "Configuration ecrite a la main, verifiee contre le registre de limites.",
       config,
     };
+    const chosen = nextConcepts ?? concepts;
     setPresetState(custom);
     setRunning(false);
+    setConceptsState(chosen);
     cacheRef.current = createDefaultFitnessCache();
-    setState(warmStart(custom, cacheRef.current));
-  }, []);
+    setState(warmStart(custom, cacheRef.current, chosen));
+  }, [concepts]);
+
+  const setConcepts = useCallback((ids: string[]) => {
+    setRunning(false);
+    setConceptsState(ids);
+    cacheRef.current = createDefaultFitnessCache();
+    setState((previous) => warmStart({ ...preset, config: previous.config }, cacheRef.current, ids));
+  }, [preset]);
 
   const charts = useMemo(() => chartsForRun(state), [state]);
 
-  return { state, running, speed, preset, charts, play, pause, toggle, step, reset: () => reset(), setSpeed, setPreset, applyConfig };
+  return { state, running, speed, preset, charts, play, pause, toggle, step, reset: () => reset(), setSpeed, setPreset, applyConfig, concepts, setConcepts };
 }

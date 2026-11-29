@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { CONCEPTS } from "../../engine/concepts";
 import { LIMITS } from "../../engine/limits";
 import { validateConfig } from "../../engine/validate";
 import type { SoucheConfig } from "../../engine/types";
@@ -48,17 +49,20 @@ const FIELDS: FieldSpec[] = [
 
 export function SettingsPanel({
   config,
+  concepts,
   onApply,
   onClose,
 }: {
   config: SoucheConfig;
-  onApply: (config: SoucheConfig) => void;
+  concepts: string[];
+  onApply: (config: SoucheConfig, concepts: string[]) => void;
   onClose: () => void;
 }) {
   const { t, number } = useI18n();
   const [draft, setDraft] = useState<Record<string, string>>(() =>
     Object.fromEntries(FIELDS.map((field) => [field.key, String(config[field.key]) ]).concat([["optimum", String(config.optimum[0] ?? 0)]]))
   );
+  const [selectedConcepts, setSelectedConcepts] = useState<string[]>(concepts);
   const [problems, setProblems] = useState<string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -78,7 +82,7 @@ export function SettingsPanel({
       return;
     }
     setProblems([]);
-    onApply(candidate);
+    onApply(candidate, selectedConcepts);
   };
 
   const importFile = async (file: File): Promise<void> => {
@@ -163,6 +167,27 @@ export function SettingsPanel({
           {notice}
         </p>
       ) : null}
+
+      <fieldset className="flex flex-col gap-1 rounded-md border p-2 text-xs" style={{ borderColor: "var(--souche-border)" }}>
+        <legend className="px-1 text-sm font-semibold">{t("settings.concepts")}</legend>
+        <p style={{ color: "var(--souche-muted)" }}>{t("settings.conceptsHint")}</p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {CONCEPTS.map((concept) => (
+            <label key={concept.id} className="flex items-center gap-1.5" title={concept.summary}>
+              <input
+                type="checkbox"
+                checked={selectedConcepts.includes(concept.id)}
+                onChange={(event) =>
+                  setSelectedConcepts((previous) =>
+                    event.target.checked ? [...previous, concept.id] : previous.filter((id) => id !== concept.id)
+                  )
+                }
+              />
+              <span>{concept.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="flex flex-wrap items-center gap-2">
         <button
