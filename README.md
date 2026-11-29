@@ -44,6 +44,8 @@ Fst, fixations), extinction locale, **concepts composables** (chaque mecanisme p
 lance seul ou combine aux autres, dans l'ordre choisi) **activables dans les reglages** (registre
 ferme : un concept inconnu est refuse par le moteur, pas ignore par l'interface) et **graphiques** derives d'une
 execution (phenotype, variance, heterozygosite, Fst, frequences alleliques, distribution).
+Les vues animees (Creatures, Le Semis) peuvent etre **enregistrees en WebM** : le canvas est
+capture dans le navigateur, sans audio et sans envoi.
 
 Quatrieme module, independant : **jeux et strategies** (`src/engine/game.ts`) : matrice de
 gains, avantage dependant de la frequence, marqueur visible, senescence.
