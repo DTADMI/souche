@@ -12,7 +12,7 @@ animation.
 
 | Partie | Etat |
 | --- | --- |
-| Moteur (`src/engine`) | v0.1, 269 tests, deterministe ; six modules dont Le Semis |
+| Moteur (`src/engine`) | v0.1, 269 tests, deterministe ; cinq modules scientifiques, plus Le Semis (visuel) |
 | Demonstration en ligne de commande (`src/cli`) | fonctionnelle |
 | Interface web (`src/app`) | six vues : courbes, donnees, contagion, strategies, creatures, Le Semis |
 | Onglet de demonstration dans nebula-forge-web | cinq mecanismes, dont Le Semis (ordre 258) |

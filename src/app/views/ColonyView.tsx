@@ -12,7 +12,7 @@ import {
   type ColonyState,
   type Semi,
   type SemisPreset,
-} from "../../engine/colony";
+} from "../../visual/colony";
 
 /**
  * Le Semis : la colonie dessinee.

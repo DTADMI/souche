@@ -92,7 +92,7 @@
 | P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | | `charts/ChartCanvas.tsx`, `charts/geometry.ts` (12 tests) | ✅ |
 | P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | | `charts/blobs.ts` (7 tests) + `views/BlobCanvas.tsx` ; vue Creatures avec cerveau | ✅ |
 | P7-05 | Verifier que la couleur n'est jamais le seul canal (niveaux de gris, motifs) | | 3 canaux : taille, motif, remplissage ; test dedie | ✅ |
-| P7-06 | Le Semis : colonie animee, traits hereditaires, teinte neutre visible | | `src/engine/colony.ts`, `src/app/views/ColonyView.tsx`, `tests/colony.test.ts` (5 tests), `e2e/colony.spec.ts` (6 verifications) ; modele visuel declare | ✅ |
+| P7-06 | Le Semis : colonie animee, traits hereditaires, teinte neutre visible | | `src/visual/colony.ts`, `src/app/views/ColonyView.tsx`, `tests/colony.test.ts` (5 tests), `e2e/colony.spec.ts` (6 verifications) ; modele visuel declare | ✅ |
 
 ## P5 - Demonstration dans nebula-forge-web
 

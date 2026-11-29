@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SEMIS_PRESETS, colonyStats, createColony, stepColony, type ColonyConfig } from "../src/engine/colony";
+import { SEMIS_PRESETS, colonyStats, createColony, stepColony, type ColonyConfig } from "../src/visual/colony";
 
 const base: ColonyConfig = { ...SEMIS_PRESETS.meadow, width: 400, height: 260 };
 
