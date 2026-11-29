@@ -25,6 +25,7 @@ const VIEWS = [
   { name: "contagion", label: "Contagion" },
   { name: "strategies", label: "Strategies" },
   { name: "creatures", label: "Creatures" },
+  { name: "semis", label: "Le Semis" },
 ];
 
 for (const view of VIEWS) {

@@ -9,13 +9,14 @@ import { EPIDEMIC_PRESET, useEpidemic } from "./hooks/useEpidemic";
 import { useGame } from "./hooks/useGame";
 import { useI18n } from "./i18n";
 import { ContagionView } from "./views/ContagionView";
+import { ColonyView } from "./views/ColonyView";
 import { CurvesView } from "./views/CurvesView";
 import { DataView } from "./views/DataView";
 import { CreaturesView } from "./views/CreaturesView";
 import { StrategiesView } from "./views/StrategiesView";
 import { SettingsPanel } from "./views/SettingsPanel";
 
-type Tab = "curves" | "data" | "contagion" | "strategies" | "creatures";
+type Tab = "curves" | "data" | "contagion" | "strategies" | "creatures" | "colony";
 
 /**
  * Coquille de l'application : trois vues, une barre de commandes qui reste visible, et
@@ -43,22 +44,25 @@ export function App() {
   const running = active === "contagion" ? epidemic.running : active === "strategies" ? game.running : evolution.running;
 
   const toggle = useCallback(() => {
+    if (tab === "colony") return;
     if (active === "contagion") epidemic.toggle();
     else if (active === "strategies") game.toggle();
     else evolution.toggle();
-  }, [active, epidemic, evolution, game]);
+  }, [active, epidemic, evolution, game, tab]);
 
   const step = useCallback(() => {
+    if (tab === "colony") return;
     if (active === "contagion") epidemic.step();
     else if (active === "strategies") game.step();
     else evolution.step();
-  }, [active, epidemic, evolution, game]);
+  }, [active, epidemic, evolution, game, tab]);
 
   const reset = useCallback(() => {
+    if (tab === "colony") return;
     if (active === "contagion") epidemic.reset();
     else if (active === "strategies") game.reset();
     else evolution.reset();
-  }, [active, epidemic, evolution, game]);
+  }, [active, epidemic, evolution, game, tab]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -79,6 +83,7 @@ export function App() {
       else if (event.key === "3") setTab("contagion");
       else if (event.key === "4") setTab("strategies");
       else if (event.key === "5") setTab("creatures");
+      else if (event.key === "6") setTab("colony");
       else if (event.key === "Escape") setHelpOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -117,6 +122,7 @@ export function App() {
             { id: "contagion" as Tab, label: t("tab.contagion"), key: "3" },
             { id: "strategies" as Tab, label: t("tab.strategies"), key: "4" },
             { id: "creatures" as Tab, label: t("tab.creatures"), key: "5" },
+            { id: "colony" as Tab, label: t("tab.colony"), key: "6" },
           ] as const
         ).map((entry) => (
           <button
@@ -159,7 +165,7 @@ export function App() {
         </button>
       </nav>
 
-      {tab === "creatures" ? null : (
+      {tab === "creatures" || tab === "colony" ? null : (
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border px-2 py-2"
         style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)" }}>
         <button
@@ -233,6 +239,9 @@ export function App() {
         </section>
         <section id="panel-creatures" aria-labelledby="tab-creatures" hidden={tab !== "creatures"}>
           <CreaturesView />
+        </section>
+        <section id="panel-colony" aria-labelledby="tab-colony" hidden={tab !== "colony"}>
+          <ColonyView />
         </section>
       </main>
 

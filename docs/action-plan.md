@@ -46,7 +46,7 @@
 | P2-08 | i18n FR/EN, aucune chaine en dur | | `i18n.tsx` (parite verifiee par le typage), `charts/localize.ts`, test de couverture EN | ✅ |
 | P2-09 | Mobile d'abord, valide a 320 px, une seule zone de defilement | | mesure : `scrollWidth == innerWidth` a 320 et 375 px | ✅ |
 | P2-10 | Accessibilite : clavier complet, `aria-live`, `prefers-reduced-motion` | | raccourcis Espace, S, R, 1-3 et ?, `role=status`, CSS de mouvement reduit | ✅ |
-| P2-11 | Onglet « contagion » : SIR, R0 et courbes | | `views/ContagionView.tsx` (la ville de blobs reste P4-09 et P7-04) | ✅ |
+| P2-11 | Onglet « contagion » : SIR, R0 et courbes | | `views/ContagionView.tsx` ; la ville de blobs est en P4-09 et P7-04 | ✅ |
 | P2-12 | Sortir les libelles des graphiques du moteur vers l'interface | | `charts/localize.ts`, `tests/localize.test.ts` (5 tests) ; traduction par identifiant stable, repli sur le moteur | ✅ |
 
 ## P3 - Fonctionnalites et personnalisation
@@ -92,6 +92,7 @@
 | P7-03 | Rendu canvas des graphiques a partir des `ChartSpec` | | `charts/ChartCanvas.tsx`, `charts/geometry.ts` (12 tests) | ✅ |
 | P7-04 | Creatures dessinees (formes rondes, yeux, respiration) | | `charts/blobs.ts` (7 tests) + `views/BlobCanvas.tsx` ; vue Creatures avec cerveau | ✅ |
 | P7-05 | Verifier que la couleur n'est jamais le seul canal (niveaux de gris, motifs) | | 3 canaux : taille, motif, remplissage ; test dedie | ✅ |
+| P7-06 | Le Semis : colonie animee, traits hereditaires, teinte neutre visible | | `src/engine/colony.ts`, `src/app/views/ColonyView.tsx`, `tests/colony.test.ts` (5 tests), `e2e/colony.spec.ts` (6 verifications) ; modele visuel declare | ✅ |
 
 ## P5 - Demonstration dans nebula-forge-web
 
@@ -99,9 +100,9 @@
 | --- | --- | --- | --- | --- |
 | P5-01 | Copie du noyau dans `nebula-forge-web/lib/souche/` | | 20 fichiers copies, `lib/souche/MANIFEST.json` porte l'empreinte de la source | ✅ |
 | P5-02 | Garde de derive source/copie | | `nebula-forge-web/scripts/check-souche-drift.mjs` (autotest 5/5, hook pre-commit) ; deux derives attrapees, pas une | ✅ |
-| P5-03 | Onglet `/souche` : un mecanisme par onglet, quatre presets | | `app/souche`, `components/souche` ; trois mecanismes, 25 verifications navigateur | ✅ |
+| P5-03 | Onglet `/souche` : un mecanisme par onglet, quatre presets | | `app/souche`, `components/souche` ; cinq mecanismes, 40 verifications navigateur | ✅ |
 | P5-04 | Budget de demonstration : 16 ms par image, 2000 individus au plus | | mesure 1,6 ms a 2000 individus (`scripts/measure-perf.mjs`) ; la demonstration reste sous 300 individus | ✅ |
-| P5-05 | Onglet « ecologie » (proies et predateurs, portrait de phase) et scenarios recents exposes | | `nebula-forge-web/components/souche/simulator-panel.tsx` ; 35 verifications navigateur | ✅ |
+| P5-05 | Onglet « ecologie » (proies et predateurs, portrait de phase) et scenarios recents exposes | | `nebula-forge-web/components/souche/simulator-panel.tsx` ; 40 verifications navigateur | ✅ |
 
 ## P6 - Qualite et exploitation
 

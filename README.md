@@ -12,10 +12,10 @@ animation.
 
 | Partie | Etat |
 | --- | --- |
-| Moteur (`src/engine`) | v0.1, 47 tests, deterministe |
+| Moteur (`src/engine`) | v0.1, 269 tests, deterministe ; six modules dont Le Semis |
 | Demonstration en ligne de commande (`src/cli`) | fonctionnelle |
-| Interface web (`src/app`) | phase 2, non commencee |
-| Onglet de demonstration dans nebula-forge-web | phase 5 |
+| Interface web (`src/app`) | six vues : courbes, donnees, contagion, strategies, creatures, Le Semis |
+| Onglet de demonstration dans nebula-forge-web | cinq mecanismes, dont Le Semis (ordre 258) |
 
 Le plan complet, avec les taches ouvertes et leur raison, est dans
 [`docs/action-plan.md`](docs/action-plan.md).
@@ -66,7 +66,7 @@ Hamilton), speciation demontree. Les raisons sont dans
 | [`docs/technical/evolution-modeles.md`](docs/technical/evolution-modeles.md) | theorie, equations, comment les simuler, pieges numeriques, sources |
 | [`docs/technical/architecture.md`](docs/technical/architecture.md) | structure, limites mesurees, securite, accessibilite, efficacite, cache, observabilite |
 | [`docs/technical/naming.md`](docs/technical/naming.md) | choix du nom, candidats ecartes |
-| [`docs/technical/inspiration-videos.md`](docs/technical/inspiration-videos.md) | corpus de 38 videos, non consulte, a reprendre |
+| [`docs/technical/inspiration-videos.md`](docs/technical/inspiration-videos.md) | corpus de 38 videos, 28 transcriptions (R-01 clos) |
 | [`docs/action-plan.md`](docs/action-plan.md) | RAF : taches, raisons, artefacts |
 
 ## Valeurs
