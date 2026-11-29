@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useI18n } from "../i18n";
+import { downloadBlob } from "../lib/export";
+import { recordCanvas, webmName, webmSupported } from "../lib/recorder";
 import {
   SEMIS_PRESETS,
   colonyStats,
@@ -211,6 +213,9 @@ export function ColonyView() {
   const [foodPerDay, setFoodPerDay] = useState(SEMIS_PRESETS.meadow.foodPerDay);
   const [mutationSigma, setMutationSigma] = useState(SEMIS_PRESETS.meadow.mutationSigma);
   const [running, setRunning] = useState(true);
+  const [recording, setRecording] = useState(false);
+  const [recordNotice, setRecordNotice] = useState<string | null>(null);
+  const canRecord = webmSupported();
   const initial = useMemo(
     () => createColony(makeConfig("meadow", SEMIS_PRESETS.meadow.foodPerDay, SEMIS_PRESETS.meadow.mutationSigma)),
     []
@@ -333,6 +338,31 @@ export function ColonyView() {
         >
           {t("control.reset")}
         </button>
+        <button
+          type="button"
+          disabled={recording || !canRecord}
+          onClick={async () => {
+            const canvas = canvasRef.current;
+            if (!canvas) return;
+            setRecording(true);
+            setRecordNotice(null);
+            try {
+              const blob = await recordCanvas(canvas, 6000);
+              downloadBlob(webmName(canvas), blob);
+              setRecordNotice(t("recorder.done"));
+            } catch {
+              setRecordNotice(t("recorder.error"));
+            } finally {
+              setRecording(false);
+            }
+          }}
+          title={canRecord ? t("recorder.hint") : t("recorder.unsupported")}
+          className="rounded-md border px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+          style={{ borderColor: "var(--souche-border)", color: "var(--souche-text)" }}
+        >
+          {recording ? t("recorder.recording") : t("recorder.start")}
+        </button>
+
         <label className="flex items-center gap-2 text-sm">
           <span style={{ color: "var(--souche-muted)" }}>{t("colony.preset")}</span>
           <select
@@ -379,6 +409,12 @@ export function ColonyView() {
           <span className="tabular-nums text-xs" style={{ color: "var(--souche-muted)" }}>{Math.round(mutationSigma * 100)} %</span>
         </label>
       </div>
+
+      {recordNotice ? (
+        <p className="text-xs" role="status" aria-live="polite" style={{ color: "var(--souche-muted)" }}>
+          {recordNotice}
+        </p>
+      ) : null}
 
       <div className="relative overflow-hidden rounded-xl border"
         style={{ borderColor: "var(--souche-border)", background: "#0a1020" }}>

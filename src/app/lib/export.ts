@@ -108,6 +108,19 @@ export function parseConfigJson(text: string): ConfigParseResult {
   return { ok: true, config, problems: [] };
 }
 
+/** Telecharge un blob deja construit (video, image) : meme chemin que le texte. */
+export function downloadBlob(name: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name;
+  anchor.rel = "noopener";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
 /** Declenche un telechargement, sans dependance et sans requete. */
 export function downloadText(name: string, text: string, mime: string): void {
   const blob = new Blob([text], { type: `${mime};charset=utf-8` });

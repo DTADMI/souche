@@ -12,7 +12,7 @@ animation.
 
 | Partie | Etat |
 | --- | --- |
-| Moteur (`src/engine`) | v0.1, 273 tests, deterministe ; cinq modules scientifiques, plus Le Semis (visuel) |
+| Moteur (`src/engine`) | v0.1, 276 tests, deterministe ; cinq modules scientifiques, plus Le Semis (visuel) |
 | Demonstration en ligne de commande (`src/cli`) | fonctionnelle |
 | Interface web (`src/app`) | six vues : courbes, donnees, contagion, strategies, creatures, Le Semis |
 | Onglet de demonstration dans nebula-forge-web | cinq mecanismes, dont Le Semis (ordre 258) |
@@ -41,7 +41,7 @@ empreinte d'etat : deux executions de la meme configuration donnent la meme empr
 Fait : genotype diploide additif, selection de viabilite gaussienne, mutation ponctuelle,
 derive par echantillonnage, migration en ilot, homogamie, statistiques (heterozygosite,
 Fst, fixations), extinction locale, **concepts composables** (chaque mecanisme peut etre
-lance seul ou combine aux autres, dans l'ordre choisi) et **activables dans les reglages** (registre
+lance seul ou combine aux autres, dans l'ordre choisi) **activables dans les reglages** (registre
 ferme : un concept inconnu est refuse par le moteur, pas ignore par l'interface) et **graphiques** derives d'une
 execution (phenotype, variance, heterozygosite, Fst, frequences alleliques, distribution).
 

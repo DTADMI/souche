@@ -56,7 +56,7 @@
 | P3-01 | Scenarios sauvegardables et partageables par URL | | `lib/share.ts` (4 tests) ; configuration dans le FRAGMENT (#c=), jamais envoyee au serveur | ✅ |
 | P3-02 | Mecanismes activables a la carte (registre ferme, pas de code charge) | | `stepConcepts` (`concepts.ts`), cases a cocher dans `SettingsPanel`, `tests/concepts-step.test.ts` (4 tests) ; un concept inconnu est refuse par le moteur, avec la liste des disponibles | ✅ |
 | P3-03 | Comparaison de deux executions (meme graine, un mecanisme de plus) | | `lib/compare.ts` (6 tests) ; temoin sans selection, mutation ou migration ; ecart nul quand le mecanisme retire etait inactif | ✅ |
-| P3-04 | Enregistrement d'une session en images (GIF ou WebM) | **assumee** : cout de mise en oeuvre eleve pour un benefice de demonstration | - | ☐ |
+| P3-04 | Enregistrement d'une session en images (GIF ou WebM) | | `src/app/lib/recorder.ts` (canvas.captureStream + MediaRecorder, refus nomme), bouton dans `ColonyView`, 3 tests unitaires, 1 verification navigateur de telechargement | ✅ |
 | P3-05 | Concepts composables (seuls ou combines, ordre explicite) | | `src/engine/concepts.ts`, `tests/concepts-charts.test.ts` | ✅ |
 | P3-06 | Graphiques derives d'une execution (cinq series + distribution) | | `src/engine/charts.ts`, `tests/concepts-charts.test.ts` | ✅ |
 

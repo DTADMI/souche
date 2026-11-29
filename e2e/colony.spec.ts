@@ -27,6 +27,22 @@ test("le pas a pas avance la colonie", async ({ page }) => {
   await expect(status).not.toHaveText(before);
 });
 
+test("le semis enregistre une video webm dans le navigateur", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Contagion" })).toBeVisible();
+  await page.getByRole("button", { name: "Le Semis", exact: true }).click();
+
+  const supported = await page.evaluate(
+    () => typeof MediaRecorder !== "undefined" && "captureStream" in HTMLCanvasElement.prototype
+  );
+  test.skip(!supported, "MediaRecorder ou captureStream absent de ce moteur");
+
+  const downloadPromise = page.waitForEvent("download", { timeout: 25_000 });
+  await page.getByRole("button", { name: "Enregistrer 6 s" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.webm$/);
+});
+
 test("rien ne deborde a 320 px dans le semis", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
