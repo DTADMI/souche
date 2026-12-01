@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Souche">
+  <defs>
+    <radialGradient id="seed" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#86efac" />
+      <stop offset="58%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#14532d" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#05060f" />
+  <circle cx="256" cy="256" r="152" fill="url(#seed)" />
+  <path d="M256 372c-46 0-84-38-84-84 0-38 30-70 84-128 54 58 84 90 84 128 0 46-38 84-84 84z" fill="#052e16" opacity="0.35" />
+  <circle cx="256" cy="196" r="26" fill="#dcfce7" opacity="0.9" />
+</svg>
