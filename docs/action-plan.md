@@ -105,7 +105,8 @@
 | P5-05 | Onglet « ecologie » (proies et predateurs, portrait de phase) et scenarios recents exposes | | `nebula-forge-web/components/souche/simulator-panel.tsx` ; 40 verifications navigateur | ✅ |
 
 | P7-07 | Mode d'objectif « structure » : repartition par deme, part de variance entre demes, Fst, isolement | **attente** : le mode existe pour la cartographie, pas pour le produit ; criteres et questions dans `docs/technical/modes-objectif.md` | `docs/technical/modes-objectif.md` | ☐ |
-| P7-08 | Mode grande population : accepter et basculer (agregation, cadence) au lieu de refuser hors bornes | **attente** : le laboratoire de la demonstration le fait deja (budget de paires, cadence 400 ms, affichage agrege) ; le produit refuse encore (mesure P2-06) | `docs/technical/modes-objectif.md` | ☐ |
+| P7-08 | Mode grande population : ramener dans les bornes et borner les pas par image, au lieu de refuser | | `src/app/lib/budget.ts` (budget de paires, clamp nomme, 7 tests), notice de cadence dans `App.tsx`, ajustement annonce dans `SettingsPanel` | ✅ |
+| P7-09 | Agregation visuelle au-dela du budget (un blob par sous-population) | **attente** : le budget borne deja la cadence et le refus a disparu ; l'agregation demande de changer le rendu des creatures, donc une passe dediee | `docs/technical/modes-objectif.md` | ☐ |
 
 ## P6 - Qualite et exploitation
 

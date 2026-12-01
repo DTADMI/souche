@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CONCEPTS } from "../../engine/concepts";
 import { LIMITS } from "../../engine/limits";
 import { validateConfig } from "../../engine/validate";
+import { clampToBounds } from "../lib/budget";
 import type { SoucheConfig } from "../../engine/types";
 import { configToJson, downloadText, parseConfigJson } from "../lib/export";
 import { useI18n } from "../i18n";
@@ -78,7 +79,16 @@ export function SettingsPanel({
     }
     const validation = validateConfig(candidate);
     if (!validation.ok) {
-      setProblems(validation.problems);
+      // Une valeur hors bornes n'est pas un refus : elle est RAMENEE dans ses bornes et
+      // l'ajustement est annonce. Refuser laissait la personne devant un mur, alors que
+      // le produit sait tres bien simuler la valeur voisine.
+      const clamped = clampToBounds(candidate);
+      setDraft(Object.fromEntries(FIELDS.map((field) => [field.key, String(clamped.config[field.key])])));
+      setProblems([]);
+      setNotice(
+        t("settings.adjusted", { details: clamped.adjustments.join(" ; ") }),
+      );
+      onApply(clamped.config, selectedConcepts);
       return;
     }
     setProblems([]);

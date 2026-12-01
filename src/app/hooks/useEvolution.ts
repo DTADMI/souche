@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { budgetOf, type BudgetState } from "../lib/budget";
 import {
   PRESETS,
   chartsForRun,
@@ -35,6 +36,8 @@ export interface EvolutionControls {
   applyConfig: (config: Preset["config"], concepts?: string[]) => void;
   concepts: string[];
   setConcepts: (ids: string[]) => void;
+  /** Etat du budget : pas par image reellement executes, et raison de la borne. */
+  budget: BudgetState;
 }
 
 /**
@@ -61,6 +64,16 @@ export function useEvolution(initial: Preset = PRESETS[0]!): EvolutionControls {
   const [speed, setSpeed] = useState(2);
   const cacheRef = useRef(createDefaultFitnessCache());
 
+  /**
+   * Le budget decide combien de pas tiennent dans une image. Au-dela, la simulation
+   * ralentit d'elle-meme au lieu de figer la page, et le fait est signale : la
+   * vitesse demandee n'est pas silencieusement ignoree, elle est bornee et expliquee.
+   */
+  const budget = useMemo<BudgetState>(
+    () => budgetOf(state.config, speed),
+    [speed, state.config],
+  );
+
   useEffect(() => {
     if (!running) return;
     let frame = 0;
@@ -68,14 +81,16 @@ export function useEvolution(initial: Preset = PRESETS[0]!): EvolutionControls {
       setState((previous) => {
         if (previous.individuals.length === 0) return previous;
         let next = previous;
-        for (let index = 0; index < speed; index += 1) next = stepConcepts(next, { cache: cacheRef.current, concepts });
+        for (let index = 0; index < budget.stepsPerFrame; index += 1) {
+          next = stepConcepts(next, { cache: cacheRef.current, concepts });
+        }
         return next;
       });
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [running, speed, concepts]);
+  }, [budget.stepsPerFrame, concepts, running]);
 
   const play = useCallback(() => setRunning(true), []);
   const pause = useCallback(() => setRunning(false), []);
@@ -132,5 +147,22 @@ export function useEvolution(initial: Preset = PRESETS[0]!): EvolutionControls {
 
   const charts = useMemo(() => chartsForRun(state), [state]);
 
-  return { state, running, speed, preset, charts, play, pause, toggle, step, reset: () => reset(), setSpeed, setPreset, applyConfig, concepts, setConcepts };
+  return {
+    state,
+    running,
+    speed,
+    preset,
+    charts,
+    play,
+    pause,
+    toggle,
+    step,
+    reset: () => reset(),
+    setSpeed,
+    setPreset,
+    applyConfig,
+    concepts,
+    setConcepts,
+    budget,
+  };
 }

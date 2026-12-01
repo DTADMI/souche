@@ -203,6 +203,22 @@ export function App() {
               ? `${t("status.generation", { generation: gameGeneration })} · ${t("status.alive", { count: gameAlive })}`
               : `${t("status.generation", { generation })} · ${t("status.population", { count: population })}`}
         </p>
+        {evolution.budget.throttled ? (
+          // Le budget n'interdit rien : il borne les pas par image et le dit. Sans cette
+          // ligne, la vitesse demandee semblerait ignoree sans raison.
+          <p
+            className="text-xs"
+            style={{ color: "var(--souche-muted)" }}
+            aria-live="polite"
+            role="status"
+            title={t("budget.pairs", { pairs: evolution.budget.pairs, budget: 4000 })}
+          >
+            {t("budget.throttled", {
+              steps: evolution.budget.stepsPerFrame,
+              requested: evolution.budget.requested,
+            })}
+          </p>
+        ) : null}
         <span className="ml-auto hidden text-xs sm:inline" style={{ color: "var(--souche-muted)" }}>
           {t("control.shortcuts")}
         </span>
