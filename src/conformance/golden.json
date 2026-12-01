@@ -1,0 +1,101 @@
+{
+  "derive": {
+    "generation": 40,
+    "meanPhenotype": 1.87875,
+    "variancePhenotype": 0.225611,
+    "expectedHeterozygosity": 0.457658,
+    "observedHeterozygosity": 0.456875,
+    "fst": 0,
+    "fixations": 0
+  },
+  "selection": {
+    "generation": 40,
+    "meanPhenotype": 3.985,
+    "variancePhenotype": 0.003525,
+    "expectedHeterozygosity": 0.007439,
+    "observedHeterozygosity": 0.0075,
+    "fst": 0,
+    "fixations": 2
+  },
+  "clines": {
+    "generation": 30,
+    "meanPhenotype": 3.264063,
+    "variancePhenotype": 1.781964,
+    "expectedHeterozygosity": 0.298483,
+    "observedHeterozygosity": 0.066667,
+    "fst": 0.760184,
+    "fixations": 0
+  },
+  "disruption": {
+    "generation": 30,
+    "meanPhenotype": 2.026,
+    "variancePhenotype": 3.920824,
+    "expectedHeterozygosity": 0.499876,
+    "observedHeterozygosity": 0.0105,
+    "fst": 0.924789,
+    "fixations": 0
+  },
+  "optimum-mouvant": {
+    "generation": 30,
+    "meanPhenotype": 0.353333,
+    "variancePhenotype": 0.072239,
+    "expectedHeterozygosity": 0.159517,
+    "observedHeterozygosity": 0.16,
+    "fst": 0,
+    "fixations": 0
+  },
+  "espace-grille": {
+    "generation": 30,
+    "meanPhenotype": 2.025833,
+    "variancePhenotype": 0.252041,
+    "expectedHeterozygosity": 0.491701,
+    "observedHeterozygosity": 0.479167,
+    "fst": 0.010931,
+    "fixations": 0
+  },
+  "speciation-epistasis": {
+    "generation": 30,
+    "meanPhenotype": 1.805,
+    "variancePhenotype": 3.088225,
+    "expectedHeterozygosity": 0.484795,
+    "observedHeterozygosity": 0.095,
+    "fst": 0.788616,
+    "fixations": 0
+  },
+  "liaison": {
+    "generation": 30,
+    "meanPhenotype": 2.215,
+    "variancePhenotype": 0.373775,
+    "expectedHeterozygosity": 0.48267,
+    "observedHeterozygosity": 0.483125,
+    "fst": 0,
+    "fixations": 0
+  },
+  "dominance": {
+    "generation": 25,
+    "meanPhenotype": 4.214167,
+    "variancePhenotype": 0.135208,
+    "expectedHeterozygosity": 0.327944,
+    "observedHeterozygosity": 0.327083,
+    "fst": 0,
+    "fixations": 0
+  },
+  "optimum-oscillant": {
+    "generation": 25,
+    "meanPhenotype": 3.9675,
+    "variancePhenotype": 0.007902,
+    "expectedHeterozygosity": 0.016077,
+    "observedHeterozygosity": 0.01625,
+    "fst": 0,
+    "fixations": 0
+  },
+  "petite-population": {
+    "generation": 25,
+    "meanPhenotype": 1.15,
+    "variancePhenotype": 0.10875,
+    "expectedHeterozygosity": 0.134063,
+    "observedHeterozygosity": 0.1,
+    "fst": 0,
+    "fixations": 5
+  }
+}

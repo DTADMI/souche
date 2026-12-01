@@ -1,0 +1,13 @@
+[
+  { "id": "derive", "preset": "derive", "generations": 40 },
+  { "id": "selection", "preset": "selection", "generations": 40 },
+  { "id": "clines", "preset": "clines", "generations": 30 },
+  { "id": "disruption", "preset": "disruption", "generations": 30 },
+  { "id": "optimum-mouvant", "preset": "mouvant", "generations": 30 },
+  { "id": "espace-grille", "preset": "espace", "generations": 30 },
+  { "id": "speciation-epistasis", "preset": "speciation", "generations": 30 },
+  { "id": "liaison", "preset": "liaison", "generations": 30 },
+  { "id": "dominance", "preset": "selection", "overrides": { "dominance": 0.4 }, "generations": 25 },
+  { "id": "optimum-oscillant", "preset": "selection", "overrides": { "optimumAmplitude": 3, "optimumPeriod": 10 }, "generations": 25 },
+  { "id": "petite-population", "preset": "derive", "overrides": { "individualsPerDeme": 20 }, "generations": 25 }
+]
