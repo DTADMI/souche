@@ -111,8 +111,9 @@
 | P6-01 | En-tetes de securite et CSP avec la coquille web | | `vite.config.ts` (dev/preview), `public/_headers`, `vercel.json`, garde `check-security-headers.mjs` (autotest 3/3), e2e `security.spec.ts` ; la production reste a confirmer sur l'hebergeur choisi | ✅ |
 | P6-02 | Audit d'accessibilite automatise (axe) dans la CI | | `e2e/a11y.spec.ts` (axe sur 3 vues + reglages, 320 px et 1280 px) ; une violation reelle corrigee | ✅ |
 | P6-03 | Mesure de performance versionnee (budget de 16 ms) | | `scripts/measure-perf.mjs` (budget + reference + autotest 4/4), `docs/technical/perf-baseline.json` | ✅ |
-| P6-04 | Journal de versions et licence ecrite | **humaine** : la licence du projet est une decision de direction | - | ☐ |
-| P6-05 | Installation desktop (Tauri) si le besoin est confirme | **decision** : inutile tant que le produit vit dans le navigateur, et la decision P2-01 le dit | - | ☐ |
+| P6-04 | Journal de versions et licence ecrite | | `LICENSE` (AGPL-3.0-or-later), `CHANGELOG.md`, `package.json` (`license`), raisonnement dans `docs/technical/licence.md` ; garde `nebula-forge-web/tests/unit/licence-pwa.test.ts` | ✅ |
+| P6-05 | Installation desktop (Tauri) si le besoin est confirme | | **decision du 2026-11-30** : ni Tauri ni Electron, une **PWA** installable et hors ligne ; l'argument du produit reste le lien, et une PWA coute une coquille au lieu de deux cibles a signer | ✅ |
+| P6-06 | PWA installable et hors ligne | **attente** : faite pour `nebula-forge-web` (`public/sw.js`, manifeste avec icones 192 et 512), reste la coquille Vite de `souche` | `nebula-forge-web/public/sw.js`, `nebula-forge-web/components/layout/service-worker-registrar.tsx` | ◐ |
 
 ## R - Recherche
 
