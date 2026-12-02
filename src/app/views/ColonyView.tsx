@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { downloadBlob } from "../lib/export";
 import { recordCanvas, webmName, webmSupported } from "../lib/recorder";
+import { availableSemisModes, byTraitClasses, byZones, type SemisMode } from "../../visual/semis-modes";
 import {
   SEMIS_PRESETS,
   colonyStats,
@@ -221,6 +222,8 @@ export function ColonyView() {
     []
   );
   const [stats, setStats] = useState(() => colonyStats(initial));
+  /** Mode de rendu : l'unite d'affichage est un choix, pas une consequence cachee. */
+  const [mode, setMode] = useState<SemisMode>("individual");
   const [trail, setTrail] = useState<number[]>([]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -230,6 +233,16 @@ export function ColonyView() {
     if (typeof window === "undefined" || !window.matchMedia) return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
+
+  const availability = useMemo(
+    () => availableSemisModes(stats.population, stats.meanSize ?? 1),
+    [stats.population, stats.meanSize],
+  );
+
+  // Un mode qui disparait ne doit pas laisser l'ecran sur un dessin qui ment.
+  useEffect(() => {
+    if (!availability.modes.includes(mode)) setMode(availability.modes[0] ?? "density");
+  }, [availability.modes, mode]);
 
   const reset = useCallback(
     (nextPreset: SemisPreset, nextFood: number, nextSigma: number) => {
@@ -267,10 +280,73 @@ export function ColonyView() {
     ctx.setTransform((width / LOGICAL_WIDTH) * dpr, 0, 0, (height / LOGICAL_HEIGHT) * dpr, 0, 0);
     drawBackground(ctx, time);
     for (const seed of stateRef.current.seeds) drawSeed(ctx, seed.x, seed.y, seed.phase, time);
-    // Les petites creatures derriere, les grandes devant : profondeur par l'echelle.
-    const ordered = stateRef.current.semis.slice().sort((a, b) => a.size - b.size);
-    for (const semi of ordered) drawSemi(ctx, semi, time);
-  }, []);
+    const semis = stateRef.current.semis;
+
+    if (mode === "density") {
+      // Densite : un point par graine, taille fixe, aucune identite. La question est
+      // « ou est la masse », pas « qui est qui ».
+      ctx.fillStyle = "rgba(134, 239, 172, 0.55)";
+      for (const semi of semis) {
+        ctx.beginPath();
+        ctx.arc(semi.x, semi.y, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (mode === "zones") {
+      // Zones : un disque par cellule, surface proportionnelle a l'effectif, teinte
+      // selon la taille moyenne. Aucune graine n'est perdue : la somme est la colonie.
+      const columns = 6;
+      const rows = 4;
+      const cells = byZones(semis, columns, rows);
+      for (const cell of cells) {
+        if (cell.count === 0) continue;
+        const column = cell.index % columns;
+        const row = Math.floor(cell.index / columns);
+        const x = ((column + 0.5) / columns) * LOGICAL_WIDTH;
+        const y = ((row + 0.5) / rows) * LOGICAL_HEIGHT;
+        const radius = 6 + Math.sqrt(cell.count) * 5;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${200 - cell.meanSize * 90}, 60%, 55%, 0.35)`;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.25)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(240, 248, 255, 0.9)";
+        ctx.font = "11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(cell.count), x, y);
+      }
+    } else if (mode === "traits") {
+      // Classes de taille : une pastille par classe, surface selon l'effectif, placee
+      // de la plus petite a la plus grande. La question est la gamme occupee.
+      const classes = byTraitClasses(semis, 5);
+      const step = LOGICAL_WIDTH / Math.max(1, classes.length);
+      classes.forEach((entry, index) => {
+        if (entry.count === 0) return;
+        const x = step * (index + 0.5);
+        const y = LOGICAL_HEIGHT / 2;
+        const radius = 8 + Math.sqrt(entry.count) * 6;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${210 - entry.meanEnergy * 3}, 55%, 55%, 0.35)`;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.25)";
+        ctx.stroke();
+        ctx.fillStyle = "rgba(240, 248, 255, 0.9)";
+        ctx.font = "11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${entry.count}`, x, y - radius - 8);
+        ctx.fillStyle = "rgba(200, 214, 229, 0.7)";
+        ctx.fillText(entry.from.toFixed(2), x, y + radius + 10);
+      });
+    } else {
+      // Individus : les petites creatures derriere, les grandes devant.
+      const ordered = semis.slice().sort((a, b) => a.size - b.size);
+      for (const semi of ordered) drawSemi(ctx, semi, time);
+    }
+  }, [mode]);
 
   useEffect(() => {
     paint();
@@ -301,6 +377,34 @@ export function ColonyView() {
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border px-2 py-2"
+        style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)" }}>
+        <span className="text-xs" style={{ color: "var(--souche-muted)" }}>{t("colony.mode.label")}</span>
+        <div role="group" aria-label={t("colony.mode.label")} className="flex flex-wrap gap-1">
+          {availability.modes.map((entry) => (
+            <button
+              key={entry}
+              type="button"
+              onClick={() => setMode(entry)}
+              aria-pressed={mode === entry}
+              title={t(`colony.mode.${entry}.help`)}
+              className="rounded px-2 py-1 text-xs"
+              style={{
+                border: "1px solid var(--souche-border)",
+                background: mode === entry ? "var(--souche-accent)" : "transparent",
+                color: mode === entry ? "var(--souche-on-accent)" : "inherit",
+              }}
+            >
+              {t(`colony.mode.${entry}`)}
+            </button>
+          ))}
+          {availability.removedReason ? (
+            <span className="text-xs" title={t("colony.mode.removed.help")} style={{ color: "var(--souche-muted)" }}>
+              {t("colony.mode.removed", { limit: availability.individualLimit, population: stats.population })}
+            </span>
+          ) : null}
+        </div>
+      </div>
       <div className="flex flex-wrap items-center gap-2 rounded-lg border px-2 py-2"
         style={{ borderColor: "var(--souche-border)", background: "var(--souche-panel)" }}>
         <button
