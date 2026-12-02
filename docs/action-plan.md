@@ -106,7 +106,7 @@
 
 | P7-07 | Mode d'objectif « structure » : repartition par deme, part de variance entre demes, Fst, isolement | | `src/app/lib/structure.ts` (ANOVA a un facteur, ecart a la moyenne, demes vides ; 5 tests), panneau `StructurePanel.tsx` dans l'onglet Donnees (sans canvas) | ✅ |
 | P7-08 | Mode grande population : ramener dans les bornes et borner les pas par image, au lieu de refuser | | `src/app/lib/budget.ts` (budget de paires, clamp nomme, 7 tests), notice de cadence dans `App.tsx`, ajustement annonce dans `SettingsPanel` | ✅ |
-| P7-09 | Agregation visuelle au-dela du budget (un blob par sous-population) | **attente** : le budget borne deja la cadence et le refus a disparu ; l'agregation demande de changer le rendu des creatures, donc une passe dediee | `docs/technical/modes-objectif.md` | ☐ |
+| P7-09 | Agregation visuelle du Semis : unites configurables (zones, classes de traits, densite), mode individuel retire au-dela de son seuil | **planifiee** : la brique pure et ses tests sont livres (unites, seuil calcule depuis la surface des corps, agregations exactes) ; reste le branchement dans la vue (selecteur et dessin) | `src/visual/semis-modes.ts`, `tests/semis-modes.test.ts`, `docs/technical/modes-objectif.md` | ◐ |
 
 ## P6 - Qualite et exploitation
 
