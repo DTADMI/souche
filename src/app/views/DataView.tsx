@@ -3,6 +3,8 @@ import { useMemo } from "react";
 import type { ChartSpec } from "../../engine/charts";
 import { localizeCharts } from "../charts/localize";
 import { useI18n } from "../i18n";
+import { StructurePanel } from "./StructurePanel";
+import type { SimulationState } from "../../engine/index";
 import { chartsToCsv, downloadText } from "../lib/export";
 
 /**
@@ -14,12 +16,13 @@ import { chartsToCsv, downloadText } from "../lib/export";
  * qu'on peut relire apres coup. On n'y montre que les 20 dernieres valeurs : la table
  * complete est exportable en CSV (tache P2-07).
  */
-export function DataView({ charts: source }: { charts: ChartSpec[] }) {
+export function DataView({ charts: source, state }: { charts: ChartSpec[]; state: SimulationState }) {
   const { t, td, has, number } = useI18n();
   const charts = useMemo(() => localizeCharts(source, { td, has }), [source, td, has]);
 
   return (
     <div className="flex flex-col gap-5">
+      <StructurePanel state={state} />
       <div>
         <h2 className="text-base font-semibold">{t("data.title")}</h2>
         <p className="text-sm" style={{ color: "var(--souche-muted)" }}>

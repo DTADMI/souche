@@ -243,6 +243,7 @@ export function App() {
         </section>
         <section id="panel-data" aria-labelledby="tab-data" hidden={tab !== "data"}>
           <DataView
+            state={evolution.state}
             charts={
               tab === "contagion" ? epidemic.charts : tab === "strategies" ? game.charts : evolution.charts
             }

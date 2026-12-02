@@ -104,7 +104,7 @@
 | P5-04 | Budget de demonstration : 16 ms par image, 2000 individus au plus | | mesure 1,6 ms a 2000 individus (`scripts/measure-perf.mjs`) ; la demonstration reste sous 300 individus | ✅ |
 | P5-05 | Onglet « ecologie » (proies et predateurs, portrait de phase) et scenarios recents exposes | | `nebula-forge-web/components/souche/simulator-panel.tsx` ; 40 verifications navigateur | ✅ |
 
-| P7-07 | Mode d'objectif « structure » : repartition par deme, part de variance entre demes, Fst, isolement | **attente** : le mode existe pour la cartographie, pas pour le produit ; criteres et questions dans `docs/technical/modes-objectif.md` | `docs/technical/modes-objectif.md` | ☐ |
+| P7-07 | Mode d'objectif « structure » : repartition par deme, part de variance entre demes, Fst, isolement | | `src/app/lib/structure.ts` (ANOVA a un facteur, ecart a la moyenne, demes vides ; 5 tests), panneau `StructurePanel.tsx` dans l'onglet Donnees (sans canvas) | ✅ |
 | P7-08 | Mode grande population : ramener dans les bornes et borner les pas par image, au lieu de refuser | | `src/app/lib/budget.ts` (budget de paires, clamp nomme, 7 tests), notice de cadence dans `App.tsx`, ajustement annonce dans `SettingsPanel` | ✅ |
 | P7-09 | Agregation visuelle au-dela du budget (un blob par sous-population) | **attente** : le budget borne deja la cadence et le refus a disparu ; l'agregation demande de changer le rendu des creatures, donc une passe dediee | `docs/technical/modes-objectif.md` | ☐ |
 
