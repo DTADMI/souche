@@ -6,6 +6,7 @@ import { createRng, type Rng } from "./rng";
 import { computeStats } from "./stats";
 import { validateConfig } from "./validate";
 import type { Individual, SimulationState, SoucheConfig } from "./types";
+import { assertFeaturesWired, resolveEngineFeatures, type EngineFeatures } from "./feature-gate";
 
 /**
  * Le pas de simulation : selection, migration, appariement, recombinaison, mutation.
@@ -93,6 +94,8 @@ export function createSimulation(config: SoucheConfig): SimulationState {
 export interface StepOptions {
   /** Cache de fitness partage entre generations (efficacite mesuree, pas supposee). */
   cache?: FitnessCache;
+  /** Briques experimentales, tous drapeaux fermes par defaut (ADR-001). */
+  features?: Partial<EngineFeatures>;
   /** Observateur appele a la fin du pas (durees, extinction, empreinte). */
   observer?: Observer;
 }
@@ -156,6 +159,9 @@ export function pickMigratingDeme(config: SoucheConfig, from: number, rng: Rng):
 
 export function stepGeneration(state: SimulationState, options: StepOptions = {}): SimulationState {
   const started = typeof performance !== "undefined" ? performance.now() : 0;
+  // Porte des briques : un drapeau ouvert sans branchement echoue ici, avant tout calcul.
+  const features = resolveEngineFeatures(options.features);
+  assertFeaturesWired(features);
   const cache = options.cache ?? createDefaultFitnessCache();
   const { config, rng } = state;
 
