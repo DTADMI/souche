@@ -26,7 +26,11 @@ export function resolveEngineFeatures(partial?: Partial<EngineFeatures>): Engine
 }
 
 /** Briques effectivement branchees dans `stepGeneration`. A completer brique par brique. */
-export const WIRED_ENGINE_FEATURES: ReadonlySet<EngineFeature> = new Set<EngineFeature>();
+export const WIRED_ENGINE_FEATURES: ReadonlySet<EngineFeature> = new Set<EngineFeature>([
+  // Etape 2 de l'ADR-001 : la capacite de charge d'un deme depend de son adequation, donc de
+  // la nourriture qu'il peut tirer de sa niche. Mesure avant/apres dans le test du pas.
+  "energy",
+]);
 
 export class UnwiredFeatureError extends Error {
   constructor(public readonly features: EngineFeature[]) {

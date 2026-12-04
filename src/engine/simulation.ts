@@ -182,6 +182,28 @@ export function stepGeneration(state: SimulationState, options: StepOptions = {}
   );
   const cumulativeWeights = weights.map((list) => cumulative(list));
 
+  /**
+   * BRIQUE ENERGIE (ADR-001) : capacite de charge RELATIVE d'un deme.
+   *
+   * Pourquoi relative et pas absolue : une capacite absolue a produit deux echecs mesures.
+   * Avec `selectionWidth * 2` comme tolerance, l'extinction tombait en un pas (200 -> 0) ;
+   * avec un plancher fixe, tous les demes tombaient au plancher (200 -> 50), ce qui n'est pas
+   * une contrainte energetique mais une reduction de population constante. Ici, le deme le
+   * plus proche de son optimum remplit sa niche et le plus eloigne en garde le quart : un
+   * gradient, pas un couperet, et jamais zero.
+   */
+  const demeDistances = groups.map((_, deme) => {
+    const phenotypesNow = phenotypes[deme] ?? [];
+    if (phenotypesNow.length === 0) return 0;
+    const optimum = optimumNow[deme] ?? 0;
+    return phenotypesNow.reduce((sum, value) => sum + Math.abs(value - optimum), 0) / phenotypesNow.length;
+  });
+  // Reference : le deme le MIEUX adapte. Un deme deux fois plus loin de son optimum dispose de
+  // la moitie de la niche ; un deme aussi bien adapte que le meilleur ne perd rien. Avec des
+  // demes equivalents, la brique est neutre, ce qui est le comportement correct.
+  const bestDistance = Math.min(...demeDistances, Number.POSITIVE_INFINITY);
+  const referenceDistance = Number.isFinite(bestDistance) ? bestDistance : 0;
+
   const next: Individual[] = [];
   let nextId = state.nextId;
 
@@ -189,7 +211,23 @@ export function stepGeneration(state: SimulationState, options: StepOptions = {}
     const group = groups[deme] ?? [];
     if (group.length === 0) continue; // extinction locale declaree dans l'etat
 
-    for (let slot = 0; slot < config.individualsPerDeme; slot += 1) {
+    /**
+     * BRIQUE ENERGIE (ADR-001, etape 2). Un deme mal adapte a son optimum ne peut pas
+     * remplir sa niche : la nourriture disponible depend de l'adequation, donc le nombre de
+     * descendants par generation en depend aussi. Sans cette brique, un deme perdant produit
+     * autant de jeunes qu'un deme gagnant, et la selection n'a d'effet que sur les alleles.
+     *
+     * Drapeau ferme : `slots` vaut exactement `config.individualsPerDeme`, donc rien ne change.
+     */
+    let slots = config.individualsPerDeme;
+    if (features.energy) {
+      const distance = demeDistances[deme] ?? 0;
+      const ratio = (referenceDistance + 1e-9) / (distance + 1e-9);
+      const capacity = Math.min(1, Math.max(0.25, ratio));
+      slots = Math.round(config.individualsPerDeme * capacity);
+    }
+
+    for (let slot = 0; slot < slots; slot += 1) {
       // Migration en ilot : parfoism, le parent vient d'une AUTRE sous-population.
       let parentDeme = deme;
       if (config.migrationRate > 0 && config.demes > 1 && rng.next() < config.migrationRate) {
