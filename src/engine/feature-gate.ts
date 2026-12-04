@@ -30,6 +30,9 @@ export const WIRED_ENGINE_FEATURES: ReadonlySet<EngineFeature> = new Set<EngineF
   // Etape 2 de l'ADR-001 : la capacite de charge d'un deme depend de son adequation, donc de
   // la nourriture qu'il peut tirer de sa niche. Mesure avant/apres dans le test du pas.
   "energy",
+  // Etape 3 : gradient de ressource par position. Sans `biomes` dans la configuration, la
+  // qualite vaut 1 partout, donc la brique est neutre.
+  "biomes",
 ]);
 
 export class UnwiredFeatureError extends Error {

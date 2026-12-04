@@ -30,6 +30,8 @@ export interface SoucheConfig {
    * part et d'autre. Absent = modele en ilot uniforme (comportement precedent).
    */
   space?: SpaceConfig;
+  /** Gradient de ressource dans l'espace (brique `biomes`, ADR-001). Absent = uniforme. */
+  biomes?: BiomeConfig;
   /**
    * Incompatibilites genetiques (Dobzhansky-Muller) : deux locus dont la porte simultanee
    * d'alleles derives coute. Absent = aucune epistasis.
@@ -63,6 +65,20 @@ export interface EpistasisRule {
   b: number;
   /** Cout par copie derivee portee aux deux locus, dans [0, 1). */
   penalty: number;
+}
+
+/**
+ * Biomes : gradient de ressource dans l'espace. Le centre est riche, les bords pauvres, et
+ * `gradient` dit a quelle vitesse la ressource tombe du centre au bord (0 = partout pareil).
+ *
+ * Optionnel et absent par defaut : sans lui, la capacite de charge est identique partout, donc
+ * le comportement ne change pas. C'est la condition pour que la brique `biomes` soit reversible.
+ */
+export interface BiomeConfig {
+  /** Chute de ressource du centre au bord, de 0 (uniforme) a 1 (bord sterile). */
+  gradient: number;
+  /** Ressource minimale au bord : un bord n'est jamais totalement sterile. */
+  floor?: number;
 }
 
 export interface SpaceConfig {

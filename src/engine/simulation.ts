@@ -201,6 +201,27 @@ export function stepGeneration(state: SimulationState, options: StepOptions = {}
   // Reference : le deme le MIEUX adapte. Un deme deux fois plus loin de son optimum dispose de
   // la moitie de la niche ; un deme aussi bien adapte que le meilleur ne perd rien. Avec des
   // demes equivalents, la brique est neutre, ce qui est le comportement correct.
+  /**
+   * BRIQUE BIOMES (ADR-001, etape 3). La ressource n'est pas repartie uniformement : le centre
+   * de l'espace est riche, les bords pauvres, et `gradient` dit la pente. Sans configuration,
+   * la qualite vaut 1 partout et rien ne change.
+   *
+   * La qualite s'obtient depuis la POSITION, pas depuis l'adequation : un deme bien adapte sur
+   * un bord pauvre reste pauvre. Confondre les deux reviendrait a donner double recompense au
+   * mieux adapte, ce qui est deja le role de la selection.
+   */
+  const biomeQuality = groups.map((_, deme) => {
+    const biomes = config.biomes;
+    if (!biomes || biomes.gradient <= 0) return 1;
+    const columns = config.space?.columns && config.space.columns > 0 ? config.space.columns : config.demes;
+    const column = columns > 0 ? deme % columns : 0;
+    const center = (columns - 1) / 2;
+    const maxDistance = Math.max(center, 1e-9);
+    const distance = Math.abs(column - center) / maxDistance;
+    const floor = biomes.floor ?? 0.25;
+    return Math.min(1, Math.max(floor, 1 - biomes.gradient * distance));
+  });
+
   const bestDistance = Math.min(...demeDistances, Number.POSITIVE_INFINITY);
   const referenceDistance = Number.isFinite(bestDistance) ? bestDistance : 0;
 
@@ -220,6 +241,10 @@ export function stepGeneration(state: SimulationState, options: StepOptions = {}
      * Drapeau ferme : `slots` vaut exactement `config.individualsPerDeme`, donc rien ne change.
      */
     let slots = config.individualsPerDeme;
+    if (features.biomes) {
+      // Le biome ne decide pas de la survie : il decide de la place disponible.
+      slots = Math.max(1, Math.round(slots * (biomeQuality[deme] ?? 1)));
+    }
     if (features.energy) {
       const distance = demeDistances[deme] ?? 0;
       const ratio = (referenceDistance + 1e-9) / (distance + 1e-9);
