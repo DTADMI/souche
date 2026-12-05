@@ -157,6 +157,15 @@ export function pickMigratingDeme(config: SoucheConfig, from: number, rng: Rng):
   return from;
 }
 
+/** Part de loci differents entre deux genotypes : une distance de Hamming normalisee. */
+function genotypeDistance(a: Uint8Array, b: Uint8Array): number {
+  const length = Math.min(a.length, b.length);
+  if (length === 0) return 0;
+  let different = 0;
+  for (let index = 0; index < length; index += 1) if (a[index] !== b[index]) different += 1;
+  return different / length;
+}
+
 export function stepGeneration(state: SimulationState, options: StepOptions = {}): SimulationState {
   const started = typeof performance !== "undefined" ? performance.now() : 0;
   // Porte des briques : un drapeau ouvert sans branchement echoue ici, avant tout calcul.
@@ -282,6 +291,31 @@ export function stepGeneration(state: SimulationState, options: StepOptions = {}
           if (rng.next() < mateWeight(motherPhenotype, candidatePhenotype, config.assortativeMating)) {
             fatherIndex = candidate;
             break;
+          }
+        }
+      }
+      /**
+       * BRIQUE INTERACTIONS (ADR-001, etape 3 fin) : evitement de la consanguinite.
+       *
+       * Sans elle, un individu peut s'accoupler avec un proche, et rien ne le penalise : la
+       * depression de consanguinite est un fait biologique mesure chez presque tous les
+       * organismes sexues, et un modele qui l'ignore ne peut pas faire apparaitre de structure
+       * sociale. Le critere retenu est simple et verifiable : on prefere un partenaire dont le
+       * genotype differe, avec `kinAvoidance` essais bornes (jamais une boucle sans fin sur une
+       * population qui refuse tout).
+       */
+      if (features.interactions) {
+        const current = pool[fatherIndex];
+        const distance = current ? genotypeDistance(mother.genotype, current.genotype) : 1;
+        if (distance < 0.5) {
+          for (let attempt = 0; attempt < 8; attempt += 1) {
+            const candidate = sampleIndex(cum, rng);
+            if (candidate < 0) continue;
+            const other = pool[candidate];
+            if (other && genotypeDistance(mother.genotype, other.genotype) >= distance) {
+              fatherIndex = candidate;
+              break;
+            }
           }
         }
       }

@@ -33,6 +33,8 @@ export const WIRED_ENGINE_FEATURES: ReadonlySet<EngineFeature> = new Set<EngineF
   // Etape 3 : gradient de ressource par position. Sans `biomes` dans la configuration, la
   // qualite vaut 1 partout, donc la brique est neutre.
   "biomes",
+  // Etape 3, fin : evitement de la consanguinite (preference de genotype dissimilaire).
+  "interactions",
 ]);
 
 export class UnwiredFeatureError extends Error {
